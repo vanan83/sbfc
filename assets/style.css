@@ -16,7 +16,7 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:76px;background:var(--nen)}
 body{margin:0;font-family:var(--font);color:var(--chu);background:var(--nen);line-height:1.65;font-size:16px;-webkit-font-smoothing:antialiased}
-img{max-width:100%;display:block}
+img{max-width:100%;height:auto;display:block}
 a{color:inherit}
 h1,h2,h3{line-height:1.25;margin:0 0 .6em;letter-spacing:-.025em;font-weight:600;color:#fff}
 h2{font-size:clamp(1.7rem,1.1rem + 2.2vw,2.7rem);text-wrap:balance}
