@@ -233,6 +233,8 @@ strong{color:#fff;font-weight:600}
   .form__hang{grid-template-columns:1fr}
   .thong-tin li{grid-template-columns:1fr;gap:.25rem}
   .chan-trang__trong{flex-direction:column;text-align:center}
+  .chan-trang{padding-bottom:5.5rem}
+  .chan-trang p{font-size:.68rem;letter-spacing:.01em;white-space:nowrap}
   .goi-nhanh{display:grid}
   .hop-xem{padding:60px 12px}
   .hop-xem__chuyen{top:auto!important;bottom:14px;translate:none!important}

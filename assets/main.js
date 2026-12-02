@@ -4,7 +4,6 @@
   var DS = window.CONG_TRINH || [];
   var CH = window.CAU_HINH || {};
 
-  $("nam").textContent = new Date().getFullYear();
 
   /* ---- đầu trang đổi nền khi cuộn ---- */
   var dau = $("dauTrang");
