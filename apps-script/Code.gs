@@ -19,8 +19,10 @@ const WEB = "https://vanan83.github.io/sbfc/";
 /* ---------- Chạy 1 lần: tạo Sheet + thư mục ảnh + dữ liệu mẫu ---------- */
 function caiDat() {
   const p = PropertiesService.getScriptProperties();
-  let ss;
-  if (p.getProperty("SHEET_ID")) ss = SpreadsheetApp.openById(p.getProperty("SHEET_ID"));
+  let ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}   // script mở từ Sheet (Tiện ích mở rộng → Apps Script)
+  if (ss) p.setProperty("SHEET_ID", ss.getId());
+  else if (p.getProperty("SHEET_ID")) ss = SpreadsheetApp.openById(p.getProperty("SHEET_ID"));
   else { ss = SpreadsheetApp.create("SBFC – Danh sách công trình"); p.setProperty("SHEET_ID", ss.getId()); }
 
   let sh = ss.getSheetByName(TEN_SHEET);
@@ -35,7 +37,10 @@ function caiDat() {
   }
 
   if (!p.getProperty("FOLDER_ID")) {
-    const f = DriveApp.createFolder("SBFC – Ảnh công trình");
+    // thư mục ảnh đặt cạnh file Sheet (nếu được), không thì ở gốc Drive
+    let cha = null;
+    try { const ds = DriveApp.getFileById(ss.getId()).getParents(); if (ds.hasNext()) cha = ds.next(); } catch (e) {}
+    const f = cha ? cha.createFolder("_anh-cong-trinh") : DriveApp.createFolder("SBFC – Ảnh công trình");
     f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
     p.setProperty("FOLDER_ID", f.getId());
   }

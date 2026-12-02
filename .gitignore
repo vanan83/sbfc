@@ -2,3 +2,6 @@ anh/_goc/
 __pycache__/
 _tai-lieu-goc/
 _profile-web/
+*.gsheet
+*.gdoc
+_anh-cong-trinh/
