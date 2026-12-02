@@ -1,49 +1,189 @@
-/**
- * SBFC – nhận form "Gửi yêu cầu" từ website.
- * Cách dùng: xem HUONG_DAN.md, mục 3.
- *  - Lưu mỗi yêu cầu thành một dòng trong trang tính "LienHe"
- *  - Gửi email báo cho công ty
- */
-var EMAIL_NHAN = "sbfc.vn@gmail.com";   // email nhận thông báo
-var TEN_TRANG  = "LienHe";
+/* =====================================================================
+   SBFC – QUẢN TRỊ DANH SÁCH CÔNG TRÌNH (Google Apps Script)
+   ---------------------------------------------------------------------
+   - Trang quản trị:  <link /exec>?trang=quantri   (đăng nhập bằng mật khẩu)
+   - Web SBFC đọc:    <link /exec>                 (trả JSON các công trình đang hiện)
+   Dữ liệu lưu ở Google Sheet "SBFC – Danh sách công trình",
+   ảnh lưu ở thư mục Drive "SBFC – Ảnh công trình" (chia sẻ xem bằng link).
+   Cài đặt: xem HUONG_DAN.md (mục "Trang quản trị công trình").
+   ===================================================================== */
 
-function doPost(e) {
-  var p = (e && e.parameter) || {};
-  var hoTen = cat_(p.hoTen, 100), dienThoai = cat_(p.dienThoai, 30),
-      email = cat_(p.email, 120), noiDung = cat_(p.noiDung, 3000);
-  if (!hoTen || !dienThoai || !noiDung) return traVe_({ ok: false, loi: "thieu" });
+// Đổi mật khẩu này TRƯỚC khi chạy caiDat() lần đầu.
+// Sau này đổi mật khẩu: sửa dòng dưới rồi chạy hàm doiMatKhau().
+const MAT_KHAU_MOI = "sbfc@2026";
 
-  var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
-  try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sh = ss.getSheetByName(TEN_TRANG) || ss.insertSheet(TEN_TRANG);
-    if (sh.getLastRow() === 0) {
-      sh.appendRow(["Thời gian", "Họ tên", "Điện thoại", "Email", "Nội dung"]);
-      sh.getRange(1, 1, 1, 5).setFontWeight("bold");
-      sh.setFrozenRows(1);
-    }
-    // thêm dấu ' để Sheet không tự hiểu công thức / số
-    sh.appendRow([new Date(), "'" + hoTen, "'" + dienThoai, "'" + email, "'" + noiDung]);
-  } finally {
-    lock.releaseLock();
+const TEN_SHEET = "CongTrinh";
+const COT = ["id", "thuTu", "hien", "ten", "chuDauTu", "diaDiem", "congViec", "quyMo", "anhId", "anhUrl"];
+const WEB = "https://vanan83.github.io/sbfc/";
+
+/* ---------- Chạy 1 lần: tạo Sheet + thư mục ảnh + dữ liệu mẫu ---------- */
+function caiDat() {
+  const p = PropertiesService.getScriptProperties();
+  let ss;
+  if (p.getProperty("SHEET_ID")) ss = SpreadsheetApp.openById(p.getProperty("SHEET_ID"));
+  else { ss = SpreadsheetApp.create("SBFC – Danh sách công trình"); p.setProperty("SHEET_ID", ss.getId()); }
+
+  let sh = ss.getSheetByName(TEN_SHEET);
+  if (!sh) {
+    sh = ss.getSheets()[0];
+    sh.setName(TEN_SHEET);
+  }
+  if (sh.getLastRow() === 0) {
+    sh.appendRow(COT);
+    sh.setFrozenRows(1);
+    sh.getRange(1, 1, 1, COT.length).setFontWeight("bold");
   }
 
-  try {
-    MailApp.sendEmail({
-      to: EMAIL_NHAN,
-      subject: "[Website SBFC] Yêu cầu tư vấn – " + hoTen,
-      body: "Họ tên: " + hoTen + "\nĐiện thoại: " + dienThoai + "\nEmail: " + email + "\n\n" + noiDung,
-      replyTo: /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? email : EMAIL_NHAN
-    });
-  } catch (err) { /* hết hạn mức mail trong ngày thì vẫn đã lưu vào Sheet */ }
+  if (!p.getProperty("FOLDER_ID")) {
+    const f = DriveApp.createFolder("SBFC – Ảnh công trình");
+    f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+    p.setProperty("FOLDER_ID", f.getId());
+  }
+  if (!p.getProperty("MAT_KHAU")) p.setProperty("MAT_KHAU", MAT_KHAU_MOI);
 
-  return traVe_({ ok: true });
+  if (sh.getLastRow() === 1) {
+    MAU.forEach(function (m, i) {
+      sh.appendRow([Utilities.getUuid(), i + 1, true, m[0], m[1], m[2], m[3], m[4], "", WEB + "anh/cong-trinh/" + m[5]]);
+    });
+  }
+  Logger.log("Sheet: " + ss.getUrl());
+  Logger.log("Thư mục ảnh: " + DriveApp.getFolderById(p.getProperty("FOLDER_ID")).getUrl());
 }
 
-function doGet() { return traVe_({ ok: true, dichVu: "SBFC lien he" }); }
+function doiMatKhau() {
+  PropertiesService.getScriptProperties().setProperty("MAT_KHAU", MAT_KHAU_MOI);
+  Logger.log("Đã đổi mật khẩu.");
+}
 
-function cat_(s, n) { return String(s || "").trim().slice(0, n); }
-function traVe_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+const MAU = [
+  ["Khách sạn Marilyn", "Công ty CP Du lịch Quảng Bình", "P. Đồng Phú, Đồng Hới, Quảng Bình", "Thiết kế bản vẽ thi công", "17 tầng nổi + 01 tầng hầm, tổng diện tích sàn 11.118 m²", "khach-san-marilyn.jpg"],
+  ["Trung tâm ghép tạng và cấy ghép tế bào gốc – Bệnh viện Đà Nẵng", "BQL DA ĐTXD hạ tầng và phát triển đô thị Đà Nẵng", "P. Thạch Thang, Hải Châu, Đà Nẵng", "Thẩm tra", "11 tầng nổi + 02 tầng hầm, tổng diện tích sàn 19.995 m²", "mau-1.jpg"],
+  ["Khách sạn Charming Beauty", "Công ty TNHH Charming Beauty", "P. Mỹ An, Ngũ Hành Sơn, Đà Nẵng", "Thiết kế bản vẽ thi công", "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 2.697 m²", "mau-2.jpg"],
+  ["Khu phức hợp Avatar Hội An", "Công ty CP Avatar Đà Nẵng", "Bãi tắm Hà My, Điện Dương, Điện Bàn, Quảng Nam", "Thẩm tra", "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 5.664 m²", "mau-3.jpg"],
+  ["Nhà ở thương mại cao tầng APT-3", "Công ty TNHH Mặt Trời Phú Quốc", "Đặc khu Phú Quốc, An Giang", "Thẩm tra", "20 tầng + tum thang, tổng diện tích sàn 37.586,7 m²", "mau-4.jpg"],
+  ["Trung tâm Y tế quận Liên Chiểu (giai đoạn 2)", "BQL DA ĐTXD hạ tầng và phát triển đô thị Đà Nẵng", "525 Tôn Đức Thắng, Hòa Khánh Nam, Đà Nẵng", "Thẩm tra", "Khối đa năng 9 tầng nổi + 01 tầng hầm, tổng diện tích sàn 16.178 m²", "minh-hoa-3.svg"],
+  ["Khách sạn Nam Phương", "Công ty TNHH Mặt Trời Phú Quốc", "Đặc khu Phú Quốc, An Giang", "Thẩm tra", "01 hầm + 14 tầng + 1 tum kỹ thuật", "minh-hoa-8.svg"],
+  ["Trường THPT Hòa Vang (cơ sở 2)", "BQL DA ĐTXD hạ tầng và phát triển đô thị Đà Nẵng", "P. Khuê Trung, Cẩm Lệ, Đà Nẵng", "Thẩm tra", "3 khối lớp học, tổng diện tích sàn 7.470 m²", "minh-hoa-7.svg"],
+  ["Trục tâm linh – Công viên chuyên đề (giai đoạn 2)", "Công ty CP Mặt Trời Tây Ninh", "TP. Tây Ninh, Tây Ninh", "Thẩm tra", "Công trình dân dụng cấp II, tổng diện tích sàn 12.713 m²", "minh-hoa-6.svg"]
+];
+
+/* ---------- Cổng web ---------- */
+function doGet(e) {
+  const trang = e && e.parameter && e.parameter.trang;
+  if (trang === "quantri") {
+    return HtmlService.createHtmlOutputFromFile("QuanTri")
+      .setTitle("SBFC – Quản trị công trình")
+      .addMetaTag("viewport", "width=device-width, initial-scale=1");
+  }
+  const ds = docDs_().filter(function (r) { return r.hien; }).map(choWeb_);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ds: ds }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function choWeb_(r) {
+  return { anh: linkAnh_(r, 1600), ten: r.ten, chuDauTu: r.chuDauTu, diaDiem: r.diaDiem, congViec: r.congViec, quyMo: r.quyMo };
+}
+function linkAnh_(r, rong) {
+  return r.anhId ? "https://lh3.googleusercontent.com/d/" + r.anhId + "=w" + rong : (r.anhUrl || "");
+}
+
+/* ---------- Đọc / ghi Sheet ---------- */
+function sheet_() {
+  const id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  if (!id) throw new Error("Chưa chạy caiDat().");
+  return SpreadsheetApp.openById(id).getSheetByName(TEN_SHEET);
+}
+function docDs_() {
+  const v = sheet_().getDataRange().getValues();
+  const dau = v.shift() || [];
+  return v.filter(function (h) { return h[0]; }).map(function (h) {
+    const r = {};
+    dau.forEach(function (c, i) { r[c] = h[i]; });
+    r.hien = r.hien === true || String(r.hien).toUpperCase() === "TRUE";
+    r.thuTu = Number(r.thuTu) || 0;
+    return r;
+  }).sort(function (a, b) { return a.thuTu - b.thuTu; });
+}
+function ghiDs_(ds) {
+  const sh = sheet_();
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, COT.length).clearContent();
+  if (!ds.length) return;
+  const rows = ds.map(function (r, i) {
+    r.thuTu = i + 1;
+    return COT.map(function (c) { return r[c] === undefined ? "" : r[c]; });
+  });
+  sh.getRange(2, 1, rows.length, COT.length).setValues(rows);
+}
+
+/* ---------- Kiểm tra mật khẩu (khoá 15 phút sau 6 lần sai) ---------- */
+function kiemTra_(mk) {
+  const c = CacheService.getScriptCache();
+  const sai = Number(c.get("sai") || 0);
+  if (sai >= 6) throw new Error("Nhập sai quá nhiều lần, vui lòng thử lại sau 15 phút.");
+  if (String(mk || "") !== PropertiesService.getScriptProperties().getProperty("MAT_KHAU")) {
+    c.put("sai", String(sai + 1), 900);
+    throw new Error("Sai mật khẩu.");
+  }
+}
+function choQuanTri_() {
+  return docDs_().map(function (r) {
+    return { id: r.id, hien: r.hien, ten: r.ten, chuDauTu: r.chuDauTu, diaDiem: r.diaDiem,
+             congViec: r.congViec, quyMo: r.quyMo, anhNho: linkAnh_(r, 400) };
+  });
+}
+
+/* ---------- Hàm gọi từ trang quản trị ---------- */
+function qtDangNhap(mk) { kiemTra_(mk); return choQuanTri_(); }
+
+// ct: {id?, ten, chuDauTu, diaDiem, congViec, quyMo, hien}; anh: {data(base64), mime, ten} hoặc null
+function qtLuu(mk, ct, anh) {
+  kiemTra_(mk);
+  if (!ct || !String(ct.ten || "").trim()) throw new Error("Chưa nhập tên công trình.");
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try {
+    const ds = docDs_();
+    let r = ct.id ? ds.filter(function (x) { return x.id === ct.id; })[0] : null;
+    if (ct.id && !r) throw new Error("Không tìm thấy công trình (có thể đã bị xoá).");
+    if (!r) { r = { id: Utilities.getUuid(), anhId: "", anhUrl: "" }; ds.unshift(r); }
+    ["ten", "chuDauTu", "diaDiem", "congViec", "quyMo"].forEach(function (k) { r[k] = String(ct[k] || "").trim().slice(0, 300); });
+    r.hien = ct.hien !== false;
+    if (anh && anh.data) {
+      if (!/^image\/(jpeg|png|webp)$/.test(anh.mime || "")) throw new Error("Ảnh phải là JPG, PNG hoặc WEBP.");
+      const bytes = Utilities.base64Decode(anh.data);
+      if (bytes.length > 8 * 1024 * 1024) throw new Error("Ảnh quá lớn (tối đa 8MB).");
+      const thuMuc = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty("FOLDER_ID"));
+      const tep = thuMuc.createFile(Utilities.newBlob(bytes, anh.mime, (r.ten || "cong-trinh").slice(0, 60) + ".jpg"));
+      tep.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      if (r.anhId) { try { DriveApp.getFileById(r.anhId).setTrashed(true); } catch (e) {} }
+      r.anhId = tep.getId(); r.anhUrl = "";
+    }
+    if (!r.anhId && !r.anhUrl) throw new Error("Công trình mới cần có ảnh.");
+    ghiDs_(ds);
+  } finally { khoa.releaseLock(); }
+  return choQuanTri_();
+}
+
+function qtXoa(mk, id) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try {
+    const ds = docDs_();
+    const r = ds.filter(function (x) { return x.id === id; })[0];
+    if (r && r.anhId) { try { DriveApp.getFileById(r.anhId).setTrashed(true); } catch (e) {} }
+    ghiDs_(ds.filter(function (x) { return x.id !== id; }));
+  } finally { khoa.releaseLock(); }
+  return choQuanTri_();
+}
+
+function qtThuTu(mk, ids) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try {
+    const ds = docDs_();
+    const theoId = {}; ds.forEach(function (r) { theoId[r.id] = r; });
+    const moi = ids.map(function (id) { return theoId[id]; }).filter(Boolean);
+    ds.forEach(function (r) { if (moi.indexOf(r) < 0) moi.push(r); });
+    ghiDs_(moi);
+  } finally { khoa.releaseLock(); }
+  return choQuanTri_();
 }

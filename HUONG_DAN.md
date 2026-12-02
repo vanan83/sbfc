@@ -42,17 +42,30 @@ website/
 2. Repo → **Settings → Pages** → Source: *Deploy from a branch*, Branch `main` / `(root)` → Save.
 3. Vài phút sau web chạy ở `https://<tên-tài-khoản>.github.io/sbfc/`.
 
-## 3. Form liên hệ lưu vào Google Sheet (Apps Script)
+## 3. Trang quản trị công trình (Google Apps Script)
 
-1. Tạo Google Sheet mới (vd "SBFC – Liên hệ web") → **Tiện ích mở rộng → Apps Script**.
-2. Xoá mã mẫu, dán toàn bộ `apps-script/Code.gs`, sửa `EMAIL_NHAN` nếu cần, bấm Lưu.
-3. **Triển khai → Tùy chọn triển khai mới → Ứng dụng web**:
-   Thực thi với tư cách *Tôi*, Người có quyền truy cập *Bất kỳ ai* → Triển khai, cấp quyền.
-4. Chép link `https://script.google.com/macros/s/.../exec`, dán vào `du-lieu/cau-hinh.js`:
-   `APPS_SCRIPT_URL: "https://script.google.com/macros/s/.../exec"`
-5. Đẩy lại lên GitHub. Mỗi yêu cầu khách gửi sẽ thành 1 dòng trong trang "LienHe" và có mail báo.
+Tự thêm / sửa / xoá / đổi thứ tự công trình và tải ảnh lên, không cần sửa code.
+Dữ liệu nằm ở Google Sheet "SBFC – Danh sách công trình", ảnh ở thư mục Drive "SBFC – Ảnh công trình".
 
-Khi chưa dán link, nút "Gửi yêu cầu" sẽ mở ứng dụng email của khách.
+**Cài đặt (làm 1 lần):**
+1. Vào https://script.google.com → **Dự án mới**, đặt tên "SBFC Quản trị".
+2. Xoá nội dung có sẵn trong `Code.gs`, dán toàn bộ file `apps-script/Code.gs` vào.
+   Sửa dòng `const MAT_KHAU_MOI = "sbfc@2026";` thành mật khẩu riêng.
+3. Bấm dấu **+** cạnh "Tệp" → **HTML**, đặt tên đúng `QuanTri`, dán toàn bộ file `apps-script/QuanTri.html`.
+4. Chọn hàm **caiDat** trên thanh công cụ → **Chạy** → cấp quyền (Drive, Sheets).
+   Chạy xong sẽ có Sheet + thư mục ảnh + 9 công trình mẫu.
+5. **Triển khai → Tác vụ triển khai mới → Ứng dụng web**:
+   - Thực thi với tư cách: **Tôi**
+   - Người có quyền truy cập: **Bất kỳ ai**
+   → Triển khai → sao chép **URL ứng dụng web** (đuôi `/exec`).
+6. Gửi link đó để dán vào `du-lieu/cau-hinh.js` (dòng `DATA_URL`).
+
+**Dùng hằng ngày:** mở `<link /exec>?trang=quantri` (nên lưu dấu trang, dùng được trên điện thoại),
+nhập mật khẩu → Thêm / Sửa / Xoá / ↑↓ đổi thứ tự / bỏ dấu "Hiện trên web" để ẩn tạm.
+Ảnh dọc hay ngang đều được, trang tự thu nhỏ trước khi tải lên.
+
+**Đổi mật khẩu:** sửa `MAT_KHAU_MOI` trong Code.gs → chạy hàm `doiMatKhau`.
+**Sửa code Apps Script sau này:** Triển khai → Quản lý triển khai → ✏️ → Phiên bản: *Phiên bản mới* → Triển khai (giữ nguyên link).
 
 ## 4. Trỏ tên miền riêng (vd sbfc.vn)
 

@@ -32,20 +32,45 @@
     });
   };
   var boAnh = $("boAnh");
-  boAnh.innerHTML = DS.map(function (ct, i) {
-    return '<article class="o-anh hien" tabindex="0" data-i="' + i + '" aria-label="Xem lớn: ' + esc(ct.ten) + '">' +
-      '<div class="o-anh__khung">' +
-        '<img src="' + esc(ct.anh) + '" alt="' + esc(ct.ten) + '" loading="lazy"' + (ct.viTri ? ' style="object-position:' + esc(ct.viTri) + '"' : '') + '>' +
-        (ct.congViec ? '<span class="o-anh__nhan">' + esc(ct.congViec) + '</span>' : "") +
-        (ct.minhHoa ? '<span class="o-anh__mh">Ảnh minh hoạ</span>' : "") +
-      '</div>' +
-      '<div class="o-anh__chu">' +
-        '<h3 class="o-anh__ten">' + esc(ct.ten) + '</h3>' +
-        '<p class="o-anh__dong"><b>Chủ đầu tư:</b><span>' + esc(ct.chuDauTu) + '</span></p>' +
-        '<p class="o-anh__dong"><b>Địa điểm:</b><span>' + esc(ct.diaDiem) + '</span></p>' +
-      '</div>' +
-    '</article>';
-  }).join("");
+  function veBoAnh(ds) {
+    DS = ds || [];
+    boAnh.innerHTML = DS.map(function (ct, i) {
+      return '<article class="o-anh" tabindex="0" data-i="' + i + '" aria-label="Xem lớn: ' + esc(ct.ten) + '">' +
+        '<div class="o-anh__khung">' +
+          '<img src="' + esc(ct.anh) + '" alt="' + esc(ct.ten) + '" loading="lazy">' +
+          (ct.congViec ? '<span class="o-anh__nhan">' + esc(ct.congViec) + '</span>' : "") +
+          (ct.minhHoa ? '<span class="o-anh__mh">Ảnh minh hoạ</span>' : "") +
+        '</div>' +
+        '<div class="o-anh__chu">' +
+          '<h3 class="o-anh__ten">' + esc(ct.ten) + '</h3>' +
+          '<p class="o-anh__dong"><b>Chủ đầu tư:</b><span>' + esc(ct.chuDauTu) + '</span></p>' +
+          '<p class="o-anh__dong"><b>Địa điểm:</b><span>' + esc(ct.diaDiem) + '</span></p>' +
+        '</div>' +
+      '</article>';
+    }).join("");
+  }
+
+  /* Danh sách công trình: lấy từ Google Sheet (trang quản trị) nếu có DATA_URL,
+     hiện ngay bản đã lưu lần trước rồi cập nhật; lỗi mạng thì dùng du-lieu/cong-trinh.js */
+  if (CH.DATA_URL) {
+    var KHOA = "sbfc_cong_trinh", daVe = false;
+    try { var luu = JSON.parse(localStorage.getItem(KHOA) || "null"); if (luu && luu.length) { veBoAnh(luu); daVe = true; } } catch (e) {}
+    var dem = null;
+    if (!daVe) {
+      var giay = 0;
+      boAnh.innerHTML = '<div class="bo-anh__cho"><span class="vong-xoay"></span><span id="choChu">Đang tải công trình… 0 giây</span><i class="bo-anh__thanh"></i></div>';
+      dem = setInterval(function () { giay++; var c = $("choChu"); if (c) c.textContent = "Đang tải công trình… " + giay + " giây"; }, 1000);
+    }
+    fetch(CH.DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
+      clearInterval(dem);
+      if (j && j.ok && j.ds && j.ds.length) {
+        try { localStorage.setItem(KHOA, JSON.stringify(j.ds)); } catch (e) {}
+        veBoAnh(j.ds);
+      } else if (!daVe) veBoAnh(window.CONG_TRINH);
+    }).catch(function () { clearInterval(dem); if (!daVe) veBoAnh(window.CONG_TRINH); });
+  } else {
+    veBoAnh(DS);
+  }
 
   /* ---- hộp xem ảnh lớn ---- */
   var hop = $("hopXem"), hxAnh = $("hxAnh"), hxChu = $("hxChu"), dangXem = 0, oTruoc = null;
