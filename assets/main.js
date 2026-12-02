@@ -100,47 +100,4 @@
     cacPhan.forEach(function (el) { el.classList.add("da-hien"); });
   }
 
-  /* ---- form liên hệ ---- */
-  var form = $("formLienHe"), nut = $("nutGui"), bao = $("formBao"), thanh = $("tienTrinh");
-  var chuNut = nut.querySelector(".nut__chu");
-  function baoTin(s, loi) { bao.textContent = s; bao.classList.toggle("loi", !!loi); }
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var thieu = false;
-    ["hoTen", "dienThoai", "noiDung"].forEach(function (t) {
-      var o = form.elements[t], rong = !o.value.trim();
-      o.classList.toggle("loi", rong); if (rong) thieu = true;
-    });
-    if (thieu) { baoTin("Vui lòng nhập họ tên, điện thoại và nội dung.", true); return; }
-
-    var d = {};
-    ["hoTen", "dienThoai", "email", "noiDung"].forEach(function (t) { d[t] = form.elements[t].value.trim(); });
-
-    // Chưa cấu hình Apps Script → mở email của khách
-    if (!CH.APPS_SCRIPT_URL) {
-      var than = "Họ tên: " + d.hoTen + "\nĐiện thoại: " + d.dienThoai + "\nEmail: " + d.email + "\n\n" + d.noiDung;
-      location.href = "mailto:" + (CH.EMAIL || "") + "?subject=" + encodeURIComponent("Yêu cầu tư vấn – " + d.hoTen) + "&body=" + encodeURIComponent(than);
-      return;
-    }
-
-    // Đang gửi: vòng quay trên nút + thanh chạy + đếm giây
-    var giay = 0;
-    nut.disabled = true; nut.classList.add("dang-gui"); thanh.classList.add("hien-thi");
-    chuNut.textContent = "Đang xử lý… 0 giây"; baoTin("");
-    var dem = setInterval(function () { giay++; chuNut.textContent = "Đang xử lý… " + giay + " giây"; }, 1000);
-    function xong() {
-      clearInterval(dem); nut.disabled = false; nut.classList.remove("dang-gui");
-      thanh.classList.remove("hien-thi"); chuNut.textContent = "Gửi yêu cầu";
-    }
-
-    fetch(CH.APPS_SCRIPT_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(d) })
-      .then(function () {
-        xong(); form.reset();
-        baoTin("Đã gửi. SBFC sẽ liên hệ lại với anh/chị sớm nhất. Xin cảm ơn!");
-      })
-      .catch(function () {
-        xong(); baoTin("Chưa gửi được, vui lòng gọi 0848 355 888 hoặc thử lại.", true);
-      });
-  });
 })();

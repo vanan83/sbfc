@@ -14,7 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261202f">
+<link rel="stylesheet" href="assets/style.css?v=20261202h">
 </head>
 <body>
 
@@ -158,38 +158,31 @@
 
   <!-- ========== LIÊN HỆ ========== -->
   <section class="lien-he" id="lien-he">
-    <div class="khung lien-he__luoi">
-      <div class="hien">
-        <p class="nhan">Liên hệ</p>
-        <h2>Bắt đầu dự án của bạn cùng SBFC</h2>
-        <ul class="thong-tin">
-          <li><span>Địa chỉ</span><div>71 Huỳnh Ngọc Đủ, P. Hòa Xuân, TP. Đà Nẵng</div></li>
-          <li><span>Điện thoại</span><div><a href="tel:0848355888">0848 355 888</a> &nbsp;·&nbsp; <a href="tel:0969776655">0969 77 66 55</a></div></li>
-          <li><span>Email</span><div><a href="mailto:sbfc.vn@gmail.com">sbfc.vn@gmail.com</a></div></li>
-          <li><span>Mã số thuế</span><div>0401742739</div></li>
+    <div class="khung lh-luoi">
+      <div class="lh-cot">
+        <img class="lh-logo" src="anh/logo-trang.png" alt="SBFC" width="150" height="47" loading="lazy">
+        <p class="lh-mo-ta">Công ty CP Tư vấn và Quản lý chất lượng SBFC – thiết kế kết cấu, thẩm tra và quản lý chất lượng công trình dân dụng, công nghiệp. Chứng chỉ năng lực hạng I.</p>
+        <p class="lh-mst">Mã số thuế: 0401742739</p>
+        <a class="nut nut--toi" href="tel:0848355888">Gọi tư vấn <i class="mui-ten"></i></a>
+      </div>
+      <div class="lh-cot">
+        <h3 class="lh-tieu">Liên hệ</h3>
+        <ul class="lh-ds lh-ds--cuoi">
+          <li><svg viewBox="0 0 24 24"><path d="M12 22s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg><span>71 Huỳnh Ngọc Đủ, P. Hòa Xuân, TP. Đà Nẵng</span></li>
+          <li><svg viewBox="0 0 24 24"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg><span><a href="tel:0848355888"><b>0848 355 888</b> (Mr. Văn An)</a><br><a href="tel:0969776655">0969 77 66 55</a></span></li>
+          <li><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5 12 13l8.5-6.5"/></svg><span><a href="mailto:sbfc.vn@gmail.com">sbfc.vn@gmail.com</a></span></li>
         </ul>
       </div>
-      <form class="form hien" id="formLienHe" novalidate>
-        <div class="form__hang">
-          <label>Họ và tên<input name="hoTen" required autocomplete="name"></label>
-          <label>Điện thoại<input name="dienThoai" type="tel" required autocomplete="tel"></label>
+      <div class="lh-cot">
+        <h3 class="lh-tieu">Bản đồ</h3>
+        <div class="lh-ban-do">
+          <iframe title="Bản đồ SBFC" src="https://www.google.com/maps?q=71+Hu%E1%BB%B3nh+Ng%E1%BB%8Dc+%C4%90%E1%BB%A7,+H%C3%B2a+Xu%C3%A2n,+%C4%90%C3%A0+N%E1%BA%B5ng&output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
         </div>
-        <label>Email<input name="email" type="email" autocomplete="email"></label>
-        <label>Nội dung cần tư vấn<textarea name="noiDung" rows="4" required placeholder="Loại công trình, quy mô, địa điểm, hạng mục cần thiết kế / thẩm tra…"></textarea></label>
-        <button class="nut nut--toi" type="submit" id="nutGui"><span class="vong"></span><span class="nut__chu">Gửi yêu cầu</span><i class="mui-ten"></i></button>
-        <div class="tien-trinh" id="tienTrinh"><i></i></div>
-        <p class="form__bao" id="formBao" role="status"></p>
-      </form>
+      </div>
     </div>
+    <div class="lh-cuoi">Công ty CP Tư vấn và Quản lý chất lượng SBFC</div>
   </section>
 </main>
-
-<footer class="chan-trang">
-  <div class="khung chan-trang__trong">
-    <img src="anh/logo-trang.png" alt="SBFC" width="120" height="38" loading="lazy">
-    <p>Công ty CP Tư vấn và Quản lý chất lượng SBFC</p>
-  </div>
-</footer>
 
 <a class="goi-nhanh" href="tel:0848355888" aria-label="Gọi SBFC">
   <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>
@@ -206,8 +199,8 @@
   <button class="hop-xem__chuyen phai" id="hxSau" aria-label="Ảnh sau">›</button>
 </div>
 
-<script src="du-lieu/cau-hinh.js?v=20261202f"></script>
-<script src="du-lieu/cong-trinh.js?v=20261202f"></script>
-<script src="assets/main.js?v=20261202f"></script>
+<script src="du-lieu/cau-hinh.js?v=20261202h"></script>
+<script src="du-lieu/cong-trinh.js?v=20261202h"></script>
+<script src="assets/main.js?v=20261202h"></script>
 </body>
 </html>
