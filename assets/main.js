@@ -7,6 +7,8 @@
   /* ---- mục Profile: chỉ hiện khi đã có link (du-lieu/cau-hinh.js) ---- */
   var mp = $("menuProfile");
   if (mp && CH.PROFILE_URL) { mp.href = CH.PROFILE_URL; mp.hidden = false; }
+  var mb = $("menuBanVe");
+  if (mb && CH.BAN_VE_URL) { mb.href = CH.BAN_VE_URL; mb.hidden = false; }
 
 
   /* ---- đầu trang đổi nền khi cuộn ---- */
