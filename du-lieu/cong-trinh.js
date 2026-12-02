@@ -3,7 +3,7 @@
    ---------------------------------------------------------------------
    Mỗi công trình là một khối { ... }, cách nhau bằng dấu phẩy.
      anh       : đường dẫn ảnh, đặt ảnh vào thư mục anh/cong-trinh/
-                 (nên dùng ảnh ngang tỉ lệ 4:3, rộng khoảng 1600 px)
+                 (khung dọc 4:5; ảnh dọc hoặc ngang đều được, rộng khoảng 1200–1600 px)
      ten       : tên công trình
      chuDauTu  : tên chủ đầu tư
      diaDiem   : địa điểm xây dựng
@@ -25,40 +25,36 @@ window.CONG_TRINH = [
     viTri: "center 82%"
   },
   {
-    anh: "anh/cong-trinh/minh-hoa-1.svg",
+    anh: "anh/cong-trinh/mau-1.jpg",
     ten: "Trung tâm ghép tạng và cấy ghép tế bào gốc – Bệnh viện Đà Nẵng",
     chuDauTu: "BQL DA ĐTXD hạ tầng và phát triển đô thị Đà Nẵng",
     diaDiem: "P. Thạch Thang, Hải Châu, Đà Nẵng",
     congViec: "Thẩm tra",
-    quyMo: "11 tầng nổi + 02 tầng hầm, tổng diện tích sàn 19.995 m²",
-    minhHoa: true
+    quyMo: "11 tầng nổi + 02 tầng hầm, tổng diện tích sàn 19.995 m²"
   },
   {
-    anh: "anh/cong-trinh/minh-hoa-4.svg",
+    anh: "anh/cong-trinh/mau-2.jpg",
     ten: "Khách sạn Charming Beauty",
     chuDauTu: "Công ty TNHH Charming Beauty",
     diaDiem: "P. Mỹ An, Ngũ Hành Sơn, Đà Nẵng",
     congViec: "Thiết kế bản vẽ thi công",
-    quyMo: "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 2.697 m²",
-    minhHoa: true
+    quyMo: "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 2.697 m²"
   },
   {
-    anh: "anh/cong-trinh/minh-hoa-2.svg",
+    anh: "anh/cong-trinh/mau-3.jpg",
     ten: "Khu phức hợp Avatar Hội An",
     chuDauTu: "Công ty CP Avatar Đà Nẵng",
     diaDiem: "Bãi tắm Hà My, Điện Dương, Điện Bàn, Quảng Nam",
     congViec: "Thẩm tra",
-    quyMo: "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 5.664 m²",
-    minhHoa: true
+    quyMo: "09 tầng nổi + 01 tầng hầm, tổng diện tích sàn 5.664 m²"
   },
   {
-    anh: "anh/cong-trinh/minh-hoa-5.svg",
+    anh: "anh/cong-trinh/mau-4.jpg",
     ten: "Nhà ở thương mại cao tầng APT-3",
     chuDauTu: "Công ty TNHH Mặt Trời Phú Quốc",
     diaDiem: "Đặc khu Phú Quốc, An Giang",
     congViec: "Thẩm tra",
-    quyMo: "20 tầng + tum thang, tổng diện tích sàn 37.586,7 m²",
-    minhHoa: true
+    quyMo: "20 tầng + tum thang, tổng diện tích sàn 37.586,7 m²"
   },
   {
     anh: "anh/cong-trinh/minh-hoa-3.svg",
