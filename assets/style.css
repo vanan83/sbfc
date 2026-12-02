@@ -47,13 +47,14 @@ strong{color:#fff;font-weight:600}
 .dau-trang__trong{display:flex;align-items:center;justify-content:space-between;height:76px}
 .dau-trang.cuon{background:rgba(11,24,20,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-color:var(--duong)}
 .logo img{height:38px;width:auto}
-.menu{display:flex;align-items:center;gap:2.4rem}
-.menu a{text-decoration:none;font-weight:500;font-size:.76rem;letter-spacing:.18em;text-transform:uppercase;color:#cfdad3;position:relative;transition:color .2s}
-.menu a:hover{color:#fff}
+.menu{display:flex;align-items:center;gap:2rem;background:rgba(11,24,20,.6);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.1);border-radius:999px;padding:.4rem .45rem .4rem 1.7rem;box-shadow:0 8px 24px -12px rgba(0,0,0,.5)}
+.menu a{text-decoration:none;font-weight:500;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:#fff;position:relative;transition:color .2s}
+.menu a:hover{color:var(--chanh)}
 .menu a:not(.menu__nut)::after{content:"";position:absolute;left:0;bottom:-8px;width:0;height:1px;background:var(--chanh);transition:width .25s}
 .menu a:not(.menu__nut):hover::after{width:100%}
-.menu__nut{display:inline-flex;align-items:center;gap:.7rem;border:1px solid var(--duong-dam);padding:.35rem .4rem .35rem 1.1rem;border-radius:999px}
-.menu__nut .mui-ten{background:rgba(255,255,255,.1);width:26px;height:26px}
+.menu .menu__nut{display:inline-flex;align-items:center;gap:.7rem;background:var(--chanh);color:var(--nen);font-weight:600;padding:.45rem .45rem .45rem 1.15rem;border-radius:999px}
+.menu .menu__nut:hover{color:var(--nen);background:#b4e468}
+.menu__nut .mui-ten{background:var(--nen);color:var(--chanh);width:26px;height:26px}
 .nut-menu{display:none;background:none;border:0;width:44px;height:44px;cursor:pointer;position:relative}
 .nut-menu span{position:absolute;left:11px;right:11px;height:1.5px;background:#fff;transition:transform .3s}
 .nut-menu span:first-child{top:18px}.nut-menu span:last-child{top:25px}
@@ -208,7 +209,7 @@ strong{color:#fff;font-weight:600}
 }
 /* ---------- điện thoại ---------- */
 @media (max-width:720px){
-  .menu{position:fixed;inset:76px 0 auto;background:rgba(11,24,20,.97);backdrop-filter:blur(14px);flex-direction:column;align-items:stretch;gap:0;padding:.5rem 20px 1.4rem;border-bottom:1px solid var(--duong);transform:translateY(-12px);opacity:0;visibility:hidden;transition:.25s}
+  .menu{position:fixed;inset:76px 0 auto;border-radius:0;border:0;box-shadow:none;background:rgba(11,24,20,.97);backdrop-filter:blur(14px);flex-direction:column;align-items:stretch;gap:0;padding:.5rem 20px 1.4rem;border-bottom:1px solid var(--duong);transform:translateY(-12px);opacity:0;visibility:hidden;transition:.25s}
   .menu.mo{transform:none;opacity:1;visibility:visible}
   .menu a{padding:1rem 0;border-bottom:1px solid var(--duong)}
   .menu a::after{display:none}
