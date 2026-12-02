@@ -30,6 +30,8 @@
   .ds{display:grid;gap:10px}
   .dong{display:grid;grid-template-columns:74px 1fr auto;gap:12px;align-items:center;background:var(--the);border:1px solid var(--vien);border-radius:12px;padding:8px}
   .dong.an{opacity:.5}
+  .dong.ghim{border-color:var(--chanh);box-shadow:inset 3px 0 0 var(--chanh)}
+  .nut.dang-ghim{background:var(--chanh);color:var(--nen);border-color:var(--chanh)}
   .dong img{width:74px;height:74px;object-fit:cover;border-radius:8px;background:#1b3027}
   .dong b{display:block;font-size:.95rem}
   .dong small{display:block;color:var(--phu);font-size:.8rem}
@@ -74,7 +76,7 @@
   <div class="dau">
     <div>
       <h1>Công trình trên web</h1>
-      <div class="phu">Thứ tự ở đây = thứ tự trên web. Nên để 6 hoặc 9 công trình đang hiện.</div>
+      <div class="phu">Thứ tự ở đây = thứ tự trên web. 📌 Ghim để giữ công trình luôn ở đầu – công trình thêm mới nằm ngay sau nhóm ghim. Nên để 6 hoặc 9 công trình đang hiện.</div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <button class="nut nut--chinh" id="nutThem">+ Thêm công trình</button>
@@ -150,13 +152,15 @@
     var soHien = DS.filter(function (r) { return r.hien; }).length;
     bao("baoDS", "Đang hiện " + soHien + " / " + DS.length + " công trình.");
     $("ds").innerHTML = DS.length ? DS.map(function (r, i) {
-      return '<div class="dong' + (r.hien ? "" : " an") + '">' +
+      var tren = i > 0 && DS[i - 1].ghim === r.ghim, duoi = i < DS.length - 1 && DS[i + 1].ghim === r.ghim;
+      return '<div class="dong' + (r.hien ? "" : " an") + (r.ghim ? " ghim" : "") + '">' +
         '<img src="' + esc(r.anhNho) + '" alt="">' +
         '<div><b>' + esc(r.ten) + '</b><small>CĐT: ' + esc(r.chuDauTu) + '</small><small>Địa điểm: ' + esc(r.diaDiem) + '</small>' +
-        (r.congViec ? '<span class="tag">' + esc(r.congViec) + '</span>' : "") + (r.hien ? "" : ' <span class="tag">Đang ẩn</span>') + '</div>' +
+        (r.congViec ? '<span class="tag">' + esc(r.congViec) + '</span>' : "") + (r.ghim ? ' <span class="tag">📌 Đã ghim</span>' : "") + (r.hien ? "" : ' <span class="tag">Đang ẩn</span>') + '</div>' +
         '<div class="thao-tac">' +
-          '<button class="nut nho" data-lenh="len" data-i="' + i + '"' + (i ? "" : " disabled") + '>↑</button>' +
-          '<button class="nut nho" data-lenh="xuong" data-i="' + i + '"' + (i < DS.length - 1 ? "" : " disabled") + '>↓</button>' +
+          '<button class="nut nho' + (r.ghim ? " dang-ghim" : "") + '" data-lenh="ghim" data-i="' + i + '" title="' + (r.ghim ? "Bỏ ghim" : "Ghim lên đầu – công trình thêm mới sẽ nằm sau") + '">📌</button>' +
+          '<button class="nut nho" data-lenh="len" data-i="' + i + '"' + (tren ? "" : " disabled") + '>↑</button>' +
+          '<button class="nut nho" data-lenh="xuong" data-i="' + i + '"' + (duoi ? "" : " disabled") + '>↓</button>' +
           '<button class="nut nho" data-lenh="sua" data-i="' + i + '">Sửa</button>' +
           '<button class="nut nho nut--do" data-lenh="xoa" data-i="' + i + '">Xoá</button>' +
         '</div></div>';
@@ -166,6 +170,7 @@
     var b = e.target.closest("button[data-lenh]"); if (!b || b.disabled) return;
     var i = +b.dataset.i, r = DS[i];
     if (b.dataset.lenh === "sua") return moForm(r);
+    if (b.dataset.lenh === "ghim") return goi("qtGhim", [MK, r.id, !r.ghim], null, "baoDS", function (ds) { DS = ds; ve(); });
     if (b.dataset.lenh === "xoa") {
       if (!confirm("Xoá công trình \"" + r.ten + "\"? Ảnh của công trình cũng bị xoá.")) return;
       return goi("qtXoa", [MK, r.id], null, "baoDS", function (ds) { DS = ds; ve(); });

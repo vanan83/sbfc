@@ -13,7 +13,7 @@
 const MAT_KHAU_MOI = "sbfc@2026";
 
 const TEN_SHEET = "CongTrinh";
-const COT = ["id", "thuTu", "hien", "ten", "chuDauTu", "diaDiem", "congViec", "quyMo", "anhId", "anhUrl"];
+const COT = ["id", "thuTu", "hien", "ten", "chuDauTu", "diaDiem", "congViec", "quyMo", "anhId", "anhUrl", "ghim"];
 const WEB = "https://sbfc.vn/";
 
 /* ---------- Chạy 1 lần: tạo Sheet + thư mục ảnh + dữ liệu mẫu ---------- */
@@ -106,11 +106,15 @@ function docDs_() {
     dau.forEach(function (c, i) { r[c] = h[i]; });
     r.hien = r.hien === true || String(r.hien).toUpperCase() === "TRUE";
     r.thuTu = Number(r.thuTu) || 0;
+    r.ghim = r.ghim === true || String(r.ghim).toUpperCase() === "TRUE";
     return r;
-  }).sort(function (a, b) { return a.thuTu - b.thuTu; });
+  }).sort(function (a, b) { return (b.ghim - a.ghim) || (a.thuTu - b.thuTu); });
 }
 function ghiDs_(ds) {
   const sh = sheet_();
+  sh.getRange(1, 1, 1, COT.length).setValues([COT]).setFontWeight("bold");   // thêm cột mới (vd "ghim") nếu Sheet cũ chưa có
+  // công trình ghim luôn đứng đầu, giữ nguyên thứ tự trong từng nhóm
+  ds = ds.filter(function (r) { return r.ghim; }).concat(ds.filter(function (r) { return !r.ghim; }));
   if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, COT.length).clearContent();
   if (!ds.length) return;
   const rows = ds.map(function (r, i) {
@@ -133,7 +137,7 @@ function kiemTra_(mk) {
 function choQuanTri_() {
   return docDs_().map(function (r) {
     return { id: r.id, hien: r.hien, ten: r.ten, chuDauTu: r.chuDauTu, diaDiem: r.diaDiem,
-             congViec: r.congViec, quyMo: r.quyMo, anhNho: linkAnh_(r, 400) };
+             congViec: r.congViec, quyMo: r.quyMo, ghim: r.ghim, anhNho: linkAnh_(r, 400) };
   });
 }
 
@@ -149,7 +153,10 @@ function qtLuu(mk, ct, anh) {
     const ds = docDs_();
     let r = ct.id ? ds.filter(function (x) { return x.id === ct.id; })[0] : null;
     if (ct.id && !r) throw new Error("Không tìm thấy công trình (có thể đã bị xoá).");
-    if (!r) { r = { id: Utilities.getUuid(), anhId: "", anhUrl: "" }; ds.unshift(r); }
+    if (!r) {   // công trình mới: nằm ngay sau các công trình đã ghim
+      r = { id: Utilities.getUuid(), anhId: "", anhUrl: "", ghim: false };
+      ds.splice(ds.filter(function (x) { return x.ghim; }).length, 0, r);
+    }
     ["ten", "chuDauTu", "diaDiem", "congViec", "quyMo"].forEach(function (k) { r[k] = String(ct[k] || "").trim().slice(0, 300); });
     r.hien = ct.hien !== false;
     if (anh && anh.data) {
@@ -176,6 +183,22 @@ function qtXoa(mk, id) {
     const r = ds.filter(function (x) { return x.id === id; })[0];
     if (r && r.anhId) { try { DriveApp.getFileById(r.anhId).setTrashed(true); } catch (e) {} }
     ghiDs_(ds.filter(function (x) { return x.id !== id; }));
+  } finally { khoa.releaseLock(); }
+  return choQuanTri_();
+}
+
+// Ghim / bỏ ghim: ghim → xuống cuối nhóm ghim; bỏ ghim → lên đầu nhóm thường
+function qtGhim(mk, id, ghim) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try {
+    const ds = docDs_();
+    const r = ds.filter(function (x) { return x.id === id; })[0];
+    if (!r) throw new Error("Không tìm thấy công trình (có thể đã bị xoá).");
+    const con = ds.filter(function (x) { return x !== r; });
+    r.ghim = !!ghim;
+    con.splice(con.filter(function (x) { return x.ghim; }).length, 0, r);
+    ghiDs_(con);
   } finally { khoa.releaseLock(); }
   return choQuanTri_();
 }
