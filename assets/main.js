@@ -4,6 +4,10 @@
   var DS = window.CONG_TRINH || [];
   var CH = window.CAU_HINH || {};
 
+  /* ---- mục Profile: chỉ hiện khi đã có link (du-lieu/cau-hinh.js) ---- */
+  var mp = $("menuProfile");
+  if (mp && CH.PROFILE_URL) { mp.href = CH.PROFILE_URL; mp.hidden = false; }
+
 
   /* ---- đầu trang đổi nền khi cuộn ---- */
   var dau = $("dauTrang");
