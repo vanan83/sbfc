@@ -38,8 +38,8 @@
       '</div>' +
       '<div class="o-anh__chu">' +
         '<h3 class="o-anh__ten">' + esc(ct.ten) + '</h3>' +
-        '<p class="o-anh__dong"><b>Chủ đầu tư</b><span>' + esc(ct.chuDauTu) + '</span></p>' +
-        '<p class="o-anh__dong"><b>Địa điểm</b><span>' + esc(ct.diaDiem) + '</span></p>' +
+        '<p class="o-anh__dong"><b>Chủ đầu tư:</b><span>' + esc(ct.chuDauTu) + '</span></p>' +
+        '<p class="o-anh__dong"><b>Địa điểm:</b><span>' + esc(ct.diaDiem) + '</span></p>' +
       '</div>' +
     '</article>';
   }).join("");
