@@ -14,7 +14,7 @@ const MAT_KHAU_MOI = "sbfc@2026";
 
 const TEN_SHEET = "CongTrinh";
 const COT = ["id", "thuTu", "hien", "ten", "chuDauTu", "diaDiem", "congViec", "quyMo", "anhId", "anhUrl"];
-const WEB = "https://vanan83.github.io/sbfc/";
+const WEB = "https://sbfc.vn/";
 
 /* ---------- Chạy 1 lần: tạo Sheet + thư mục ảnh + dữ liệu mẫu ---------- */
 function caiDat() {
