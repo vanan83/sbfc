@@ -4,6 +4,6 @@
    Thay file mới: trên Drive bấm chuột phải file → Quản lý phiên bản → Tải lên phiên bản mới
    (link giữ nguyên, không cần sửa web). */
 window.CAU_HINH = {
-  PROFILE_URL: "",
+  PROFILE_URL: "https://drive.google.com/file/d/1lefgdIbNnh9NlZJKOQUcbzTuZp7xvWEn/view",
   EMAIL: "sbfc.vn@gmail.com"
 };
