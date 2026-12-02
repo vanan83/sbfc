@@ -92,10 +92,11 @@ strong{color:#fff;font-weight:600}
 .cam-ket{list-style:none;padding:0;margin:1.8rem 0 0;display:grid;gap:.85rem}
 .cam-ket li{position:relative;padding-left:1.9rem;color:#dbe5de}
 .cam-ket li::before{content:"";position:absolute;left:0;top:.5em;width:11px;height:11px;background:var(--chanh);clip-path:polygon(0 0,100% 50%,0 100%)}
-.ghep-anh{display:grid;grid-template-columns:2fr 1fr 1fr;grid-template-rows:260px 260px;gap:14px;margin-top:4rem}
+.ghep-anh{display:grid;grid-template-columns:1.7fr 1fr 1.3fr;grid-template-rows:260px 260px;gap:14px;margin-top:4rem}
 .ghep-anh__o{position:relative;margin:0;border-radius:var(--bo);overflow:hidden;background:var(--the);border:1px solid var(--duong-dam)}
 .ghep-anh__o--lon{grid-row:1/3}
 .ghep-anh__o--ngang{grid-column:2/4}
+.ghep-anh__o--vp img{object-position:30% center}
 .ghep-anh__o img{width:100%;height:100%;object-fit:cover;filter:saturate(.9);transition:transform .8s ease}
 .ghep-anh__o:hover img{transform:scale(1.04)}
 .ghep-anh__o::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(11,24,20,.85));pointer-events:none}
