@@ -188,6 +188,28 @@ strong{color:#fff;font-weight:600}
   .the-luoi{grid-template-columns:1fr}
   .bo-anh{grid-template-columns:repeat(2,1fr)}
 }
+/* ---------- màn hình lớn (2K, 4K): phóng to chữ và khung cho cân ---------- */
+@media (min-width:1800px){
+  html,body{font-size:18px}
+  .khung{width:min(1440px,100% - 80px)}
+  .mo-dau__chu{max-width:50rem}
+  .tieu-de{max-width:46rem}
+}
+@media (min-width:2400px){
+  html,body{font-size:21px}
+  .khung{width:min(1720px,100% - 120px)}
+}
+/* ---------- máy tính bảng dọc (iPad…): ảnh không nằm chìm sau chữ ---------- */
+@media (min-width:721px) and (max-width:1024px){
+  .mo-dau{min-height:auto;padding:118px 0 36px}
+  .mo-dau__chu{max-width:none}
+  .mo-dau__anh,.mo-dau__net{display:none}
+  .mo-dau__anh-dt{display:block;margin:2rem 0 0;border-radius:var(--bo);overflow:hidden;border:1px solid var(--duong-dam);aspect-ratio:16/9}
+  .mo-dau__anh-dt img{width:100%;height:100%;object-fit:cover}
+  .o-dv{grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+  .o-dv__hinh{aspect-ratio:auto;height:110px}
+  .o-dv__hinh svg{width:auto;height:54px}
+}
 /* ---------- điện thoại ---------- */
 @media (max-width:720px){
   .menu{position:fixed;inset:76px 0 auto;border-radius:0;border:0;box-shadow:none;background:rgba(11,24,20,.97);backdrop-filter:blur(14px);flex-direction:column;align-items:stretch;gap:0;padding:.5rem 20px 1.4rem;border-bottom:1px solid var(--duong);transform:translateY(-12px);opacity:0;visibility:hidden;transition:.25s}
