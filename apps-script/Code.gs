@@ -81,7 +81,7 @@ function doGet(e) {
       .addMetaTag("viewport", "width=device-width, initial-scale=1");
   }
   const ds = docDs_().filter(function (r) { return r.hien; }).map(choWeb_);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, ds: ds, doiTac: dtChoWeb_() }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ds: ds, doiTac: dtChoWeb_(), nhanXet: nxChoWeb_() }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -319,6 +319,124 @@ function dtXoa(mk, id) {
 }
 function dtThuTu(mk, ids) {
   return dtSua_(mk, function (ds) {
+    const theo = {}; ds.forEach(function (r) { theo[r.id] = r; });
+    const moi = ids.map(function (id) { return theo[id]; }).filter(Boolean);
+    ds.forEach(function (r) { if (moi.indexOf(r) < 0) moi.push(r); });
+    return moi;
+  });
+}
+
+/* =====================================================================
+   NHẬN XÉT KHÁCH HÀNG (tab "Nhận xét", lưu ở trang tính "NhanXet")
+   Chỉ đưa lên web khi: khách đã đồng ý + đang bật hiện + đủ NX_TOI_THIEU.
+   ===================================================================== */
+const TEN_SHEET_NX = "NhanXet";
+const COT_NX = ["id", "thuTu", "hien", "dongY", "ten", "chucVu", "congTy", "ctId", "congTrinh", "noiDung", "nguon", "sao", "thang"];
+const NX_NGUON = ["google", "zalo", "email", "tructiep"];
+const NX_TOI_THIEU = 3;
+
+function nxSheet_(tao) {
+  const id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  if (!id) throw new Error("Chưa chạy caiDat().");
+  const ss = SpreadsheetApp.openById(id);
+  let sh = ss.getSheetByName(TEN_SHEET_NX);
+  if (!sh && tao) {
+    sh = ss.insertSheet(TEN_SHEET_NX, ss.getSheets().length);
+    sh.getRange(1, 1, 1, COT_NX.length).setValues([COT_NX]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function nxDoc_(tao) {
+  const sh = nxSheet_(tao);
+  if (!sh) return [];
+  const v = sh.getDataRange().getDisplayValues(), dau = v.shift() || [];
+  return v.filter(function (h) { return h[0]; }).map(function (h) {
+    const r = {}; dau.forEach(function (c, i) { r[c] = h[i]; });
+    r.hien = r.hien.toUpperCase() === "TRUE";
+    r.dongY = r.dongY.toUpperCase() === "TRUE";
+    r.thuTu = Number(r.thuTu) || 0; r.sao = Number(r.sao) || 0;
+    return r;
+  }).sort(function (a, b) { return a.thuTu - b.thuTu; });
+}
+function nxGhi_(ds) {
+  const sh = nxSheet_(true);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, COT_NX.length).clearContent();
+  if (!ds.length) return;
+  // định dạng văn bản để Sheet không hiểu nhầm lời nhận xét thành công thức / ngày tháng
+  sh.getRange(2, 1, ds.length, COT_NX.length).setNumberFormat("@").setValues(ds.map(function (r, i) {
+    r.thuTu = i + 1;
+    return COT_NX.map(function (c) {
+      const x = r[c];
+      return x === true ? "TRUE" : x === false ? "FALSE" : x === undefined || x === null ? "" : String(x);
+    });
+  }));
+}
+// Tên công trình lấy theo danh sách hiện tại (đổi tên công trình thì nhận xét tự đổi theo)
+function nxTenCT_(ds) {
+  const theo = {};
+  if (ds.some(function (r) { return r.ctId; })) docDs_().forEach(function (x) { theo[x.id] = x.ten; });
+  return function (r) { return theo[r.ctId] || r.congTrinh; };
+}
+function nxChoWeb_() {
+  try {
+    const ds = nxDoc_(false).filter(function (r) { return r.hien && r.dongY; });
+    if (ds.length < NX_TOI_THIEU) return [];
+    const tenCT = nxTenCT_(ds);
+    return ds.map(function (r) {
+      return { ten: r.ten, chucVu: r.chucVu, congTy: r.congTy, congTrinh: tenCT(r), noiDung: r.noiDung,
+               nguon: r.nguon, sao: r.sao, thang: r.thang };
+    });
+  } catch (e) { return null; }
+}
+function nxChoQuanTri_() {
+  const ds = nxDoc_(true), tenCT = nxTenCT_(ds);
+  return ds.map(function (r) {
+    return { id: r.id, hien: r.hien, dongY: r.dongY, ten: r.ten, chucVu: r.chucVu, congTy: r.congTy, ctId: r.ctId,
+             congTrinh: tenCT(r), noiDung: r.noiDung, nguon: r.nguon, sao: r.sao, thang: r.thang };
+  });
+}
+function nxSua_(mk, sua) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try { if (sua) { const ds = nxDoc_(true); nxGhi_(sua(ds) || ds); } return nxChoQuanTri_(); }
+  finally { khoa.releaseLock(); }
+}
+function nxDanhSach(mk) { return nxSua_(mk, null); }
+
+function nxLuu(mk, nx) {
+  nx = nx || {};
+  const lay = function (k, dai) { return String(nx[k] || "").trim().slice(0, dai); };
+  const m = { ten: lay("ten", 100), chucVu: lay("chucVu", 100), congTy: lay("congTy", 150), ctId: lay("ctId", 60),
+              congTrinh: lay("congTrinh", 300), noiDung: lay("noiDung", 1500), nguon: lay("nguon", 20), thang: lay("thang", 7) };
+  if (!m.ten) throw new Error("Chưa nhập tên khách hàng.");
+  if (!m.noiDung) throw new Error("Chưa nhập nội dung nhận xét.");
+  if (NX_NGUON.indexOf(m.nguon) < 0) throw new Error("Chưa chọn nguồn nhận xét.");
+  if (m.thang && !/^\d{4}-(0[1-9]|1[0-2])$/.test(m.thang)) throw new Error("Tháng nhận xét phải có dạng năm-tháng, ví dụ 2026-12.");
+  m.sao = m.nguon === "google" ? Math.max(0, Math.min(5, Math.round(Number(nx.sao) || 0))) : 0;
+  m.dongY = nx.dongY === true;
+  m.hien = nx.hien === true;
+  if (m.hien && !m.dongY) throw new Error("Khách chưa đồng ý thì chưa hiện lên web được. Hãy bỏ dấu Hiện hoặc xin phép khách trước.");
+  return nxSua_(mk, function (ds) {
+    let r = nx.id ? ds.filter(function (x) { return x.id === nx.id; })[0] : null;
+    if (nx.id && !r) throw new Error("Không tìm thấy nhận xét (có thể đã bị xoá).");
+    if (!r) { r = { id: Utilities.getUuid() }; ds.unshift(r); }   // nhận xét mới nằm đầu
+    Object.keys(m).forEach(function (k) { r[k] = m[k]; });
+  });
+}
+function nxHien(mk, id, hien) {
+  return nxSua_(mk, function (ds) {
+    const r = ds.filter(function (x) { return x.id === id; })[0];
+    if (!r) throw new Error("Không tìm thấy nhận xét (có thể đã bị xoá).");
+    if (hien && !r.dongY) throw new Error("Khách chưa đồng ý cho đăng – bấm Sửa để đánh dấu sau khi đã xin phép.");
+    r.hien = !!hien;
+  });
+}
+function nxXoa(mk, id) {
+  return nxSua_(mk, function (ds) { return ds.filter(function (x) { return x.id !== id; }); });
+}
+function nxThuTu(mk, ids) {
+  return nxSua_(mk, function (ds) {
     const theo = {}; ds.forEach(function (r) { theo[r.id] = r; });
     const moi = ids.map(function (id) { return theo[id]; }).filter(Boolean);
     ds.forEach(function (r) { if (moi.indexOf(r) < 0) moi.push(r); });

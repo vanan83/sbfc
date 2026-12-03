@@ -19,6 +19,17 @@
   .xem-logo .logo{width:176px;height:96px;padding:14px 20px}
   .xem-logo img{max-width:100%;max-height:100%}
   .canh{color:#f4cf7a;font-size:.88rem;margin:0}
+  select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--vien);background:#0e1f18;color:#fff;text-transform:none;letter-spacing:0;font-size:16px}
+  textarea{min-height:140px;resize:vertical;line-height:1.55}
+  select:focus{outline:none;border-color:var(--chanh)}
+  .doi{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .dong.nx{grid-template-columns:1fr auto;padding:12px 14px;align-items:start}
+  .nx p{margin:6px 0 0;font-size:.9rem;color:#cfdbd3;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+  .tag--vang{color:#f4cf7a}
+  .trang-thai{display:grid;gap:8px;margin-bottom:12px;padding:12px 14px;border-radius:12px;border:1px solid var(--vien);background:var(--nen2);font-size:.9rem}
+  .tien{height:6px;border-radius:9px;background:#22392f;overflow:hidden}
+  .tien i{display:block;height:100%;background:var(--chanh)}
+  .dem{justify-self:end;text-transform:none;letter-spacing:0}
   body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--nen);color:var(--chu);font-size:15px;line-height:1.5}
   button,input,textarea{font:inherit}
   .khung{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -67,6 +78,7 @@
     .dong{grid-template-columns:60px 1fr}
     .dong img{width:60px;height:60px}
     .dong.dt{grid-template-columns:110px 1fr}
+    .dong.nx,.doi{grid-template-columns:1fr}
     .thao-tac{grid-column:1/-1;justify-content:flex-start}
   }
 </style>
@@ -86,7 +98,7 @@
 
 <!-- Danh sách -->
 <div class="khung" id="manDS" hidden>
-  <div class="tab"><button id="tabCT" class="chon">Công trình</button><button id="tabDT">Đối tác</button></div>
+  <div class="tab"><button id="tabCT" class="chon">Công trình</button><button id="tabDT">Đối tác</button><button id="tabNX">Nhận xét</button></div>
   <div id="phanCT">
   <div class="dau">
     <div>
@@ -115,6 +127,49 @@
     <p class="bao" id="baoDT"></p>
     <div class="ds" id="dsDT"></div>
   </div>
+  <div id="phanNX" hidden>
+    <div class="dau">
+      <div>
+        <h1>Nhận xét khách hàng</h1>
+        <div class="phu">Chỉ nhập lời thật của khách, giữ nguyên văn. Nhận xét đứng đầu ở đây = đứng đầu trên web.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="nut nut--chinh" id="nutThemNX">+ Thêm nhận xét</button>
+        <button class="nut" id="nutChepNX">Chép tin nhắn xin nhận xét</button>
+        <button class="nut" id="nutThoat3">Đăng xuất</button>
+      </div>
+    </div>
+    <div class="trang-thai" id="ttNX" hidden></div>
+    <p class="bao" id="baoNX"></p>
+    <div class="ds" id="dsNX"></div>
+  </div>
+</div>
+
+<!-- Form nhận xét -->
+<div class="man" id="manNX">
+  <form class="hop" id="formNX">
+    <h1 id="tieuDeNX">Thêm nhận xét</h1>
+    <label>Nội dung (dán nguyên văn lời khách)<textarea id="nNoiDung" required maxlength="1500"></textarea><span class="dem" id="nDem"></span></label>
+    <div class="doi">
+      <label>Tên khách<input type="text" id="nTen" required maxlength="100" placeholder="Hoặc: Chủ nhà phố…"></label>
+      <label>Chức vụ<input type="text" id="nChucVu" maxlength="100" placeholder="Giám đốc, KTS, Chủ nhà…"></label>
+    </div>
+    <label>Công ty / đơn vị<input type="text" id="nCongTy" maxlength="150"></label>
+    <label>Công trình<select id="nCT"></select></label>
+    <label id="oCTKhac">Tên công trình khác<input type="text" id="nCTKhac" maxlength="300"></label>
+    <div class="doi">
+      <label>Nguồn<select id="nNguon"><option value="google">Đánh giá trên Google</option><option value="zalo">Zalo</option><option value="email">Email</option><option value="tructiep">Gửi trực tiếp</option></select></label>
+      <label id="oSao">Số sao khách chấm<select id="nSao"><option value="0">Không ghi</option><option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option></select></label>
+      <label>Tháng nhận xét<input type="text" id="nThang" maxlength="7" placeholder="2026-12" inputmode="numeric"></label>
+    </div>
+    <label class="chk"><input type="checkbox" id="nDongY"> Khách đã đồng ý đăng lên sbfc.vn</label>
+    <label class="chk"><input type="checkbox" id="nHien"> Hiện trên web</label>
+    <p class="bao" id="baoFormNX"></p>
+    <div class="hang">
+      <button class="nut" type="button" id="nutHuyNX">Huỷ</button>
+      <button class="nut nut--chinh" type="submit" id="nutLuuNX"><span class="vong"></span><span class="chu">Lưu</span></button>
+    </div>
+  </form>
 </div>
 
 <!-- Form đối tác -->
@@ -185,7 +240,7 @@
 
   /* ---- đăng nhập ---- */
   function vao(ds) { DS = ds; $("manDN").hidden = true; $("manDS").hidden = false; ve(); }
-  function thoat() { MK = ""; sessionStorage.removeItem("sbfc_mk"); $("manDS").hidden = true; $("manDN").hidden = false; dongForm(); $("manDT").classList.remove("mo"); }
+  function thoat() { MK = ""; sessionStorage.removeItem("sbfc_mk"); $("manDS").hidden = true; $("manDN").hidden = false; dongForm(); $("manDT").classList.remove("mo"); $("manNX").classList.remove("mo"); }
   $("formDN").onsubmit = function (e) {
     e.preventDefault(); bao("baoDN", "");
     var mk = $("mk").value;
@@ -193,6 +248,7 @@
   };
   $("nutThoat").onclick = thoat;
   $("nutThoat2").onclick = thoat;
+  $("nutThoat3").onclick = thoat;
   if (MK) goi("qtDangNhap", [MK], null, "baoDN", vao);
 
   /* ---- danh sách ---- */
@@ -275,13 +331,12 @@
 
   /* ==================== ĐỐI TÁC ==================== */
   var DT = null, dtSua = null, logoMoi = null;
-  function chonTab(dt) {
-    $("tabCT").classList.toggle("chon", !dt); $("tabDT").classList.toggle("chon", dt);
-    $("phanCT").hidden = dt; $("phanDT").hidden = !dt;
-    if (dt && !DT) { $("dsDT").innerHTML = '<p class="phu">Đang tải danh sách…</p>'; goi("dtDanhSach", [MK], null, "baoDT", nhanDT); }
+  function chonTab(t) {
+    ["CT", "DT", "NX"].forEach(function (k) { $("tab" + k).classList.toggle("chon", k === t); $("phan" + k).hidden = k !== t; });
+    if (t === "DT" && !DT) { $("dsDT").innerHTML = '<p class="phu">Đang tải danh sách…</p>'; goi("dtDanhSach", [MK], null, "baoDT", nhanDT); }
+    if (t === "NX" && !NX) { $("dsNX").innerHTML = '<p class="phu">Đang tải danh sách…</p>'; goi("nxDanhSach", [MK], null, "baoNX", nhanNX); }
   }
-  $("tabCT").onclick = function () { chonTab(false); };
-  $("tabDT").onclick = function () { chonTab(true); };
+  ["CT", "DT", "NX"].forEach(function (k) { $("tab" + k).onclick = function () { chonTab(k); }; });
   function nhanDT(ds) { DT = ds; veDT(); }
   function veDT() {
     bao("baoDT", "Đang hiện " + DT.filter(function (r) { return r.hien; }).length + " / " + DT.length + " đối tác.");
@@ -356,6 +411,77 @@
     goi("dtLuu", [MK, { id: dtSua ? dtSua.id : "", ten: $("dTen").value, hien: $("dHien").checked }, logoMoi], $("nutLuuDT"), "baoFormDT", function (ds) {
       nhanDT(ds); $("manDT").classList.remove("mo"); bao("baoDT", "Đã lưu. Web sẽ hiện bản mới khi khách tải lại trang.");
     });
+  };
+
+  /* ==================== NHẬN XÉT ==================== */
+  var NX = null, nxSua = null, TOI_THIEU = 3;
+  var NGUON = { google: "Google", zalo: "Zalo", email: "Email", tructiep: "Gửi trực tiếp" };
+  function nhanNX(ds) { NX = ds; veNX(); }
+  function veNX() {
+    var n = NX.filter(function (r) { return r.hien && r.dongY; }).length, du = n >= TOI_THIEU;
+    bao("baoNX", "Đang bật " + n + " / " + NX.length + " nhận xét.");
+    $("ttNX").hidden = false;
+    $("ttNX").innerHTML = (du ? "<b>✓ Mục Nhận xét đang hiện trên web.</b>" :
+      "<b>Mục Nhận xét đang ẩn trên web – cần bật thêm " + (TOI_THIEU - n) + " nhận xét.</b>") +
+      '<div class="tien"><i style="width:' + Math.min(100, n / TOI_THIEU * 100) + '%"></i></div>';
+    $("dsNX").innerHTML = NX.length ? NX.map(function (r, i) {
+      var nut = function (l, chu, tat, cls) { return '<button class="nut nho ' + (cls || "") + '" data-lenh="' + l + '" data-i="' + i + '"' + (tat ? " disabled" : "") + '>' + chu + '</button>'; };
+      return '<div class="dong nx' + (r.hien ? "" : " an") + '"><div><b>' + esc(r.ten) + '</b><small>' + esc([r.chucVu, r.congTy].filter(Boolean).join(" · ")) + '</small>' +
+        (r.congTrinh ? '<small>Công trình: ' + esc(r.congTrinh) + '</small>' : "") + '<p>' + esc(r.noiDung) + '</p>' +
+        '<span class="tag">' + (NGUON[r.nguon] || "") + (r.sao ? " " + r.sao + "★" : "") + '</span>' +
+        (r.dongY ? "" : ' <span class="tag tag--vang">Chưa xin phép khách</span>') + (r.hien ? "" : ' <span class="tag">Đang ẩn</span>') + '</div>' +
+        '<div class="thao-tac">' + nut("len", "↑", !i) + nut("xuong", "↓", i === NX.length - 1) + nut("an", r.hien ? "Ẩn" : "Hiện") + nut("sua", "Sửa") + nut("xoa", "Xoá", false, "nut--do") + '</div></div>';
+    }).join("") : '<p class="phu">Chưa có nhận xét nào. Bấm “Chép tin nhắn xin nhận xét” rồi gửi khách qua Zalo.</p>';
+  }
+  $("dsNX").onclick = function (e) {
+    var b = e.target.closest("button[data-lenh]"); if (!b || b.disabled) return;
+    var i = +b.dataset.i, r = NX[i], l = b.dataset.lenh;
+    if (l === "sua") return moFormNX(r);
+    if (l === "an") return goi("nxHien", [MK, r.id, !r.hien], null, "baoNX", nhanNX);
+    if (l === "xoa") { if (confirm('Xoá nhận xét của "' + r.ten + '"?')) goi("nxXoa", [MK, r.id], null, "baoNX", nhanNX); return; }
+    var j = l === "len" ? i - 1 : i + 1, ids = NX.map(function (x) { return x.id; });
+    ids[i] = NX[j].id; ids[j] = r.id;
+    goi("nxThuTu", [MK, ids], null, "baoNX", nhanNX);
+  };
+  function nxO() {
+    $("oCTKhac").hidden = $("nCT").value !== "khac"; $("oSao").hidden = $("nNguon").value !== "google";
+    var n = $("nNoiDung").value.trim().length;
+    $("nDem").textContent = n + " ký tự" + (n > 420 ? " – hơi dài, trên web sẽ thu gọn kèm nút Đọc tiếp" : "");
+  }
+  $("nCT").onchange = $("nNguon").onchange = $("nNoiDung").oninput = nxO;
+  // lăn chuột trên ô chọn không được đổi giá trị
+  document.querySelectorAll("select").forEach(function (el) { el.addEventListener("wheel", function () { el.blur(); }, { passive: true }); });
+  function moFormNX(r) {
+    nxSua = r || null; bao("baoFormNX", "");
+    $("tieuDeNX").textContent = r ? "Sửa nhận xét" : "Thêm nhận xét";
+    $("nCT").innerHTML = '<option value="">Không ghi công trình</option>' + DS.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.ten) + (x.hien ? "" : " (đang ẩn)") + '</option>'; }).join("") + '<option value="khac">Công trình khác (tự nhập)…</option>';
+    var co = r && r.ctId && DS.some(function (x) { return x.id === r.ctId; });
+    $("nCT").value = co ? r.ctId : r && r.congTrinh ? "khac" : "";
+    $("nCTKhac").value = r && !co ? r.congTrinh : "";
+    $("nNoiDung").value = r ? r.noiDung : ""; $("nTen").value = r ? r.ten : ""; $("nChucVu").value = r ? r.chucVu : "";
+    $("nCongTy").value = r ? r.congTy : ""; $("nNguon").value = r ? r.nguon : "zalo"; $("nSao").value = String(r ? r.sao : 0);
+    $("nThang").value = r ? r.thang : new Date().toISOString().slice(0, 7);
+    $("nDongY").checked = !!(r && r.dongY); $("nHien").checked = !!(r && r.hien);
+    nxO(); $("manNX").classList.add("mo"); $("manNX").scrollTop = 0;
+  }
+  $("nutThemNX").onclick = function () { moFormNX(null); };
+  $("nutHuyNX").onclick = function () { $("manNX").classList.remove("mo"); };
+  $("formNX").onsubmit = function (e) {
+    e.preventDefault();
+    if ($("nHien").checked && !$("nDongY").checked) return bao("baoFormNX", "Cần khách đồng ý trước khi hiện lên web.", true);
+    var ct = $("nCT").value, id = ct === "khac" ? "" : ct, tim = DS.filter(function (x) { return x.id === id; })[0];
+    goi("nxLuu", [MK, { id: nxSua ? nxSua.id : "", noiDung: $("nNoiDung").value, ten: $("nTen").value, chucVu: $("nChucVu").value, congTy: $("nCongTy").value,
+      ctId: id, congTrinh: ct === "khac" ? $("nCTKhac").value : tim ? tim.ten : "", nguon: $("nNguon").value, sao: +$("nSao").value, thang: $("nThang").value,
+      dongY: $("nDongY").checked, hien: $("nHien").checked }], $("nutLuuNX"), "baoFormNX", function (ds) {
+      nhanNX(ds); $("manNX").classList.remove("mo"); bao("baoNX", "Đã lưu. Web sẽ hiện bản mới khi khách tải lại trang.");
+    });
+  };
+  $("nutChepNX").onclick = function () {
+    var t = document.createElement("textarea");
+    t.value = "Chào anh/chị, SBFC đang làm mục nhận xét khách hàng trên website sbfc.vn. Anh/chị cho SBFC xin 2–3 câu nhận xét thật về công trình [tên công trình]: tiến độ, phương án thiết kế, việc hỗ trợ khi thi công, kể cả điểm cần cải thiện.\nAnh/chị cho phép SBFC đăng kèm tên, chức vụ và công ty không ạ? Nếu không tiện, SBFC chỉ ghi chức danh hoặc không đăng. Xin cảm ơn!";
+    document.body.appendChild(t); t.select();
+    var ok = document.execCommand("copy"); t.remove();
+    bao("baoNX", ok ? "Đã chép. Dán vào Zalo và thay [tên công trình]." : "Trình duyệt không cho chép.", !ok);
   };
 })();
 </script>

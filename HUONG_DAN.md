@@ -61,3 +61,7 @@ nhập mật khẩu → Thêm / Sửa / Xoá / ↑↓ đổi thứ tự / bỏ d
 ## Sao lưu công trình lên GitHub
 
 Thêm/sửa công trình ở trang quản trị xong, bấm đúp `cong-cu/CAP_NHAT_DU_PHONG.bat`: tải danh sách + ảnh từ Google về `du-lieu/cong-trinh.js`, `anh/du-phong/` rồi đẩy lên GitHub. Web tự dùng bản này khi Google lỗi.
+
+## Nhận xét khách hàng
+
+Trang quản trị → tab **Nhận xét**: thêm / sửa / ẩn / xoá / ↑↓. Mục chỉ hiện trên web khi có từ 3 nhận xét được bật và khách đã đồng ý. Sheet `NhanXet` tự tạo khi mở tab lần đầu. Không có bản dự phòng trên GitHub, để khách đổi ý thì gỡ được hẳn.

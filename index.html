@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/style.css?v=20261203e">
+<link rel="stylesheet" href="assets/style.css?v=20261203f">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "@id": "https://sbfc.vn/#cong-ty", "name": "Công ty CP Tư vấn và Quản lý chất lượng SBFC", "alternateName": ["SBFC", "SBFC Consulting and Quality Management JSC"], "url": "https://sbfc.vn/", "logo": "https://sbfc.vn/anh/favicon.png", "image": "https://sbfc.vn/anh/chia-se.jpg", "description": "Thiết kế kết cấu, thẩm tra thiết kế, giám sát và quản lý chất lượng công trình dân dụng, công nghiệp. Chứng chỉ năng lực hạng I.", "telephone": "+84848355888", "email": "sbfc.vn@gmail.com", "taxID": "0401742739", "foundingDate": "2016-03", "address": {"@type": "PostalAddress", "streetAddress": "71 Huỳnh Ngọc Đủ, P. Hòa Xuân", "addressLocality": "Đà Nẵng", "addressCountry": "VN"}, "areaServed": "Việt Nam", "knowsAbout": ["Thiết kế kết cấu", "Thẩm tra thiết kế", "Giám sát thi công", "Quản lý chất lượng công trình"]}</script>
 </head>
 <body>
@@ -172,6 +172,24 @@
     </div>
   </section>
 
+  <!-- ========== NHẬN XÉT (tự ẩn khi chưa đủ 3) ========== -->
+  <section class="nhan-xet" id="nhan-xet" hidden>
+    <div class="khung">
+      <div class="tieu-de tieu-de--hang">
+        <div>
+          <p class="nhan">Khách hàng nói về SBFC</p>
+          <h2>Nhận xét tiêu biểu</h2>
+        </div>
+        <div class="nx-nut" id="nxNut">
+          <button type="button" id="nxTruoc" aria-label="Nhận xét trước">‹</button>
+          <button type="button" id="nxSau" aria-label="Nhận xét sau">›</button>
+        </div>
+      </div>
+      <div class="nx-day" id="nxDay" role="list" tabindex="0" aria-label="Nhận xét của khách hàng"></div>
+      <p class="nx-chan"><span>Một số nhận xét do SBFC chọn đăng, đã được khách hàng đồng ý.</span><a href="https://maps.app.goo.gl/GpMeavkruSMSLaB79" target="_blank" rel="noopener">Xem tất cả đánh giá trên Google →</a></p>
+    </div>
+  </section>
+
   <!-- ========== LIÊN HỆ ========== -->
   <section class="lien-he" id="lien-he">
     <div class="khung lh-luoi">
@@ -223,9 +241,9 @@
   <button class="hop-xem__chuyen phai" id="hxSau" aria-label="Ảnh sau">›</button>
 </div>
 
-<script src="du-lieu/cau-hinh.js?v=20261203e"></script>
+<script src="du-lieu/cau-hinh.js?v=20261203f"></script>
 <script src="du-lieu/cong-trinh.js?v=202612030928"></script>
 <script src="du-lieu/doi-tac.js?v=202612030928"></script>
-<script src="assets/main.js?v=20261203e"></script>
+<script src="assets/main.js?v=20261203f"></script>
 </body>
 </html>

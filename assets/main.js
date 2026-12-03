@@ -57,6 +57,7 @@
       '</article>';
     }).join("");
     veXemThem();
+    dungNhanXet();
   }
   /* ---- chỉ hiện 9 công trình đầu (máy tính bảng 8, điện thoại 6) + nút Xem thêm ---- */
   var nutXT = $("nutXemThem"), moHet = false;
@@ -105,6 +106,62 @@
   try { dtLuu = CH.DATA_URL && JSON.parse(localStorage.getItem("sbfc_doi_tac") || "null"); } catch (e) {}
   veDoiTac(dtLuu || window.DOI_TAC);
 
+  /* ---- nhận xét khách hàng: chỉ hiện khi có từ 3 nhận xét ---- */
+  var khoiNX = $("nhan-xet"), dayNX = $("nxDay"), nxDs = [], nxHtml = "";
+  function veNhanXet(ds) { nxDs = Array.isArray(ds) ? ds : []; dungNhanXet(); }
+  function viTriCT(ten) {
+    for (var i = 0; ten && i < DS.length; i++) if (DS[i].ten === ten) return i;
+    return -1;
+  }
+  function dungNhanXet() {
+    if (!dayNX) return;
+    var NGUON = { google: "Đánh giá trên Google", zalo: "Gửi qua Zalo", email: "Gửi qua email", tructiep: "Gửi trực tiếp" };
+    var html = nxDs.length < 3 ? "" : nxDs.map(function (r) {
+      var th = /^(\d{4})-(\d\d)$/.exec(r.thang || ""), sao = r.nguon === "google" ? Math.max(0, Math.min(5, r.sao | 0)) : 0;
+      var vt = viTriCT(r.congTrinh), chuCT = "<span><em>Công trình</em>" + esc(r.congTrinh) + "</span>";
+      var phu = [r.chucVu, r.congTy].filter(Boolean).map(esc).join(" · ");
+      return '<figure class="nx-the" role="listitem">' +
+        '<div class="nx-tren"><svg class="nx-ngoac" viewBox="0 0 34 26" aria-hidden="true"><path d="M0 26V14C0 6 5 1 13 0v5C9 6 7 8.5 7 12h7v14zM19 26V14C19 6 24 1 32 0v5c-4 1-6 3.5-6 7h7v14z"/></svg>' +
+        '<span class="nx-nguon">' + (sao ? '<span class="nx-sao" role="img" aria-label="' + sao + ' trên 5 sao">' + "★★★★★".slice(0, sao) + "<i>" + "★★★★★".slice(sao) + "</i></span>" : "") +
+        (NGUON[r.nguon] || "") + (th ? " · " + th[2] + "/" + th[1] : "") + '</span></div>' +
+        '<blockquote class="nx-chu"><p class="gon">' + esc(r.noiDung) + '</p><button type="button" class="nx-doc" aria-expanded="false" hidden>Đọc tiếp</button></blockquote>' +
+        '<figcaption><div class="nx-nguoi"><span class="nx-hinh" aria-hidden="true">' + esc((r.ten || "").trim().split(/\s+/).pop().charAt(0).toUpperCase()) + '</span><span><b>' + esc(r.ten) + '</b>' + (phu ? "<small>" + phu + "</small>" : "") + '</span></div>' +
+        (!r.congTrinh ? "" : vt < 0 ? '<div class="nx-ct">' + chuCT + '</div>' :
+          '<button type="button" class="nx-ct" data-ct="' + esc(r.congTrinh) + '"><img src="' + esc(DS[vt].anh.replace(/=w\d+$/, "=w160")) + '" alt="" loading="lazy">' + chuCT + '</button>') +
+        '</figcaption></figure>';
+    }).join("");
+    if (html === nxHtml) return;
+    nxHtml = html; khoiNX.hidden = !html; dayNX.innerHTML = html; nxDo();
+  }
+  /* chỉ hiện "Đọc tiếp" khi chữ thật sự bị cắt; mũi tên chỉ hiện khi còn thẻ khuất */
+  function nxDo() {
+    if (khoiNX.hidden) return;
+    dayNX.querySelectorAll(".nx-chu").forEach(function (o) {
+      var p = o.firstChild; if (p.classList.contains("gon")) o.lastChild.hidden = p.scrollHeight <= p.clientHeight + 2;
+    });
+    nxMuiTen();
+  }
+  function nxMuiTen() {
+    var du = dayNX.scrollWidth - dayNX.clientWidth;
+    $("nxNut").hidden = du < 4;
+    $("nxTruoc").disabled = dayNX.scrollLeft < 4; $("nxSau").disabled = dayNX.scrollLeft > du - 4;
+  }
+  function nxLuot(h) { dayNX.scrollBy({ left: h * (dayNX.firstChild.getBoundingClientRect().width + 20), behavior: "smooth" }); }
+  $("nxTruoc").onclick = function () { nxLuot(-1); };
+  $("nxSau").onclick = function () { nxLuot(1); };
+  dayNX.addEventListener("scroll", nxMuiTen, { passive: true });
+  window.addEventListener("resize", nxDo);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(nxDo);
+  dayNX.addEventListener("error", function (e) { if (e.target.tagName === "IMG") duPhong(e.target); }, true);
+  dayNX.addEventListener("click", function (e) {
+    var d = e.target.closest(".nx-doc"), ct = e.target.closest("button.nx-ct");
+    if (d) {
+      var gon = d.previousSibling.classList.toggle("gon");
+      d.textContent = gon ? "Đọc tiếp" : "Thu gọn"; d.setAttribute("aria-expanded", !gon);
+    } else if (ct) { var i = viTriCT(ct.dataset.ct); if (i >= 0) moHop(i); }
+  });
+  try { if (CH.DATA_URL) veNhanXet(JSON.parse(localStorage.getItem("sbfc_nhan_xet") || "[]")); } catch (e) {}
+
   /* Danh sách công trình: lấy từ Google Sheet (trang quản trị) nếu có DATA_URL,
      hiện ngay bản đã lưu lần trước rồi cập nhật; lỗi mạng thì dùng du-lieu/cong-trinh.js */
   if (CH.DATA_URL) {
@@ -124,6 +181,10 @@
       if (j && j.ok && Array.isArray(j.doiTac)) {
         try { localStorage.setItem("sbfc_doi_tac", JSON.stringify(j.doiTac)); } catch (e) {}
         veDoiTac(j.doiTac);
+      }
+      if (j && j.ok && Array.isArray(j.nhanXet)) {
+        try { localStorage.setItem("sbfc_nhan_xet", JSON.stringify(j.nhanXet)); } catch (e) {}
+        veNhanXet(j.nhanXet);
       }
       if (j && j.ok && j.ds && j.ds.length) {
         try { localStorage.setItem(KHOA, JSON.stringify(j.ds)); } catch (e) {}
