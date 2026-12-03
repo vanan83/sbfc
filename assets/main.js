@@ -37,7 +37,7 @@
   /* ảnh Google lỗi → dùng bản dự phòng trên GitHub (anh/du-phong/<mã ảnh>.jpg) */
   function duPhong(img) {
     var m = /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)=/.exec(img.src);
-    if (m) img.src = "anh/du-phong/" + m[1] + ".jpg";
+    if (m) img.src = "anh/du-phong/" + m[1] + (img.closest(".doi-tac") ? ".png" : ".jpg");
   }
   boAnh.addEventListener("error", function (e) { if (e.target.tagName === "IMG") duPhong(e.target); }, true);
   function veBoAnh(ds) {
@@ -58,6 +58,38 @@
     }).join("");
   }
 
+  /* ---- khách hàng & đối tác: dưới 6 logo đứng yên, từ 6 logo chạy ngang ---- */
+  var khoiDT = $("doiTac"), dayDT = $("doiTacDay"), dtCu = "", dtDs = [];
+  function veDoiTac(ds) {
+    var s = JSON.stringify(ds || []); if (s === dtCu) return;
+    dtCu = s; dtDs = ds || []; dungDoiTac();
+  }
+  function dungDoiTac() {
+    var giam = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
+    var nhieu = dtDs.length >= 6, chay = nhieu && !giam;
+    khoiDT.hidden = !dtDs.length;
+    khoiDT.classList.toggle("doi-tac--chay", chay);
+    khoiDT.classList.toggle("doi-tac--keo", nhieu && giam);
+    var o = function (phu) { return dtDs.map(function (d) {
+      return '<div class="doi-tac__o"' + (phu ? ' aria-hidden="true"' : "") + '><img src="' + esc(d.anh) + '" alt="' + (phu ? "" : esc(d.ten)) + '" title="' + esc(d.ten) + '"></div>';
+    }).join(""); };
+    dayDT.innerHTML = o(false);
+    if (!chay) return;
+    /* lặp đủ dài hơn màn hình rồi nhân đôi để chạy vòng không hở */
+    var rong = dayDT.scrollWidth, lan = Math.max(1, Math.ceil(window.innerWidth / Math.max(rong, 1)));
+    for (var i = 1; i < lan * 2; i++) dayDT.insertAdjacentHTML("beforeend", o(true));
+    dayDT.style.animationDuration = Math.round(rong * lan / 45) + "s";
+  }
+  dayDT.addEventListener("error", function (e) { if (e.target.tagName === "IMG") duPhong(e.target); }, true);
+  var rongCu = window.innerWidth, choDT = null;
+  window.addEventListener("resize", function () {
+    if (window.innerWidth === rongCu) return;
+    rongCu = window.innerWidth; clearTimeout(choDT); choDT = setTimeout(dungDoiTac, 250);
+  });
+  var dtLuu = null;
+  try { dtLuu = CH.DATA_URL && JSON.parse(localStorage.getItem("sbfc_doi_tac") || "null"); } catch (e) {}
+  veDoiTac(dtLuu || window.DOI_TAC);
+
   /* Danh sách công trình: lấy từ Google Sheet (trang quản trị) nếu có DATA_URL,
      hiện ngay bản đã lưu lần trước rồi cập nhật; lỗi mạng thì dùng du-lieu/cong-trinh.js */
   if (CH.DATA_URL) {
@@ -74,6 +106,10 @@
     if (ngat) setTimeout(function () { ngat.abort(); }, 15000);
     fetch(CH.DATA_URL, ngat ? { signal: ngat.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
       clearInterval(dem);
+      if (j && j.ok && Array.isArray(j.doiTac)) {
+        try { localStorage.setItem("sbfc_doi_tac", JSON.stringify(j.doiTac)); } catch (e) {}
+        veDoiTac(j.doiTac);
+      }
       if (j && j.ok && j.ds && j.ds.length) {
         try { localStorage.setItem(KHOA, JSON.stringify(j.ds)); } catch (e) {}
         veBoAnh(j.ds);

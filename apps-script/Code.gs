@@ -81,7 +81,7 @@ function doGet(e) {
       .addMetaTag("viewport", "width=device-width, initial-scale=1");
   }
   const ds = docDs_().filter(function (r) { return r.hien; }).map(choWeb_);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true, ds: ds }))
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, ds: ds, doiTac: dtChoWeb_() }))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
@@ -214,4 +214,114 @@ function qtThuTu(mk, ids) {
     ghiDs_(moi);
   } finally { khoa.releaseLock(); }
   return choQuanTri_();
+}
+
+/* =====================================================================
+   ĐỐI TÁC (tab "Đối tác" ở trang quản trị, lưu ở trang tính "DoiTac")
+   ===================================================================== */
+const TEN_SHEET_DT = "DoiTac";
+const COT_DT = ["id", "thuTu", "hien", "ten", "anhId", "anhUrl"];
+const MAU_DT = [
+  ["Sun Group", "sun-group.png"],
+  ["Luklak Architects", "luklak.png"],
+  ["Suhome", "suhome.png"],
+  ["Khoa Trúc Việt", "khoa-truc-viet.png"],
+  ["Sophia English Center", "sophia.png"],
+  ["Lumi", "lumi.png"],
+  ["T.A.T Green", "tat-green.png"]
+];
+
+function dtSheet_(tao) {
+  const id = PropertiesService.getScriptProperties().getProperty("SHEET_ID");
+  if (!id) throw new Error("Chưa chạy caiDat().");
+  const ss = SpreadsheetApp.openById(id);
+  let sh = ss.getSheetByName(TEN_SHEET_DT);
+  if (!sh && tao) {
+    sh = ss.insertSheet(TEN_SHEET_DT, ss.getSheets().length);
+    sh.getRange(1, 1, 1, COT_DT.length).setValues([COT_DT]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+    const rows = MAU_DT.map(function (m, i) { return [Utilities.getUuid(), i + 1, true, m[0], "", WEB + "anh/doi-tac/" + m[1]]; });
+    sh.getRange(2, 1, rows.length, COT_DT.length).setValues(rows);
+  }
+  return sh;
+}
+function dtDoc_(tao) {
+  const sh = dtSheet_(tao);
+  if (!sh) return null;
+  const v = sh.getDataRange().getValues(), dau = v.shift() || [];
+  return v.filter(function (h) { return h[0]; }).map(function (h) {
+    const r = {}; dau.forEach(function (c, i) { r[c] = h[i]; });
+    r.hien = r.hien === true || String(r.hien).toUpperCase() === "TRUE";
+    r.ten = String(r.ten); r.thuTu = Number(r.thuTu) || 0;
+    return r;
+  }).sort(function (a, b) { return a.thuTu - b.thuTu; });
+}
+function dtGhi_(ds) {
+  const sh = dtSheet_(true);
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, COT_DT.length).clearContent();
+  if (!ds.length) return;
+  sh.getRange(2, 1, ds.length, COT_DT.length).setValues(ds.map(function (r, i) {
+    r.thuTu = i + 1;
+    return COT_DT.map(function (c) { return r[c] === undefined ? "" : r[c]; });
+  }));
+}
+// Lỗi phần đối tác không được làm hỏng danh sách công trình; null = web dùng bản dự phòng
+function dtChoWeb_() {
+  try {
+    const ds = dtDoc_(false);
+    return ds && ds.filter(function (r) { return r.hien; }).map(function (r) { return { ten: r.ten, anh: linkAnh_(r, 480) }; });
+  } catch (e) { return null; }
+}
+function dtChoQuanTri_() {
+  return dtDoc_(true).map(function (r) { return { id: r.id, hien: r.hien, ten: r.ten, anh: linkAnh_(r, 480) }; });
+}
+// Sửa danh sách trong khoá rồi ghi lại
+function dtSua_(mk, sua) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try { const ds = dtDoc_(true); dtGhi_(sua(ds) || ds); return dtChoQuanTri_(); }
+  finally { khoa.releaseLock(); }
+}
+function dtDanhSach(mk) {
+  kiemTra_(mk);
+  const khoa = LockService.getScriptLock(); khoa.waitLock(20000);
+  try { return dtChoQuanTri_(); } finally { khoa.releaseLock(); }
+}
+
+// dt: {id?, ten, hien}; anh: {data(base64 PNG), mime} hoặc null. Đối tác mới nằm cuối.
+function dtLuu(mk, dt, anh) {
+  const ten = String((dt && dt.ten) || "").trim().slice(0, 150);
+  if (!ten) throw new Error("Chưa nhập tên đối tác.");
+  return dtSua_(mk, function (ds) {
+    let r = dt.id ? ds.filter(function (x) { return x.id === dt.id; })[0] : null;
+    if (dt.id && !r) throw new Error("Không tìm thấy đối tác (có thể đã bị xoá).");
+    if (!r) { r = { id: Utilities.getUuid(), anhId: "", anhUrl: "" }; ds.push(r); }
+    r.ten = ten; r.hien = dt.hien !== false;
+    if (anh && anh.data) {
+      if (anh.mime !== "image/png") throw new Error("Logo không đúng định dạng.");
+      const bytes = Utilities.base64Decode(anh.data);
+      if (bytes.length > 2 * 1024 * 1024) throw new Error("Logo quá lớn (tối đa 2MB).");
+      const tep = DriveApp.getFolderById(PropertiesService.getScriptProperties().getProperty("FOLDER_ID"))
+        .createFile(Utilities.newBlob(bytes, "image/png", "logo-" + ten.slice(0, 60) + ".png"));
+      tep.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      if (r.anhId) { try { DriveApp.getFileById(r.anhId).setTrashed(true); } catch (e) {} }
+      r.anhId = tep.getId(); r.anhUrl = "";
+    }
+    if (!r.anhId && !r.anhUrl) throw new Error("Đối tác mới cần có logo.");
+  });
+}
+function dtXoa(mk, id) {
+  return dtSua_(mk, function (ds) {
+    const r = ds.filter(function (x) { return x.id === id; })[0];
+    if (r && r.anhId) { try { DriveApp.getFileById(r.anhId).setTrashed(true); } catch (e) {} }
+    return ds.filter(function (x) { return x.id !== id; });
+  });
+}
+function dtThuTu(mk, ids) {
+  return dtSua_(mk, function (ds) {
+    const theo = {}; ds.forEach(function (r) { theo[r.id] = r; });
+    const moi = ids.map(function (id) { return theo[id]; }).filter(Boolean);
+    ds.forEach(function (r) { if (moi.indexOf(r) < 0) moi.push(r); });
+    return moi;
+  });
 }

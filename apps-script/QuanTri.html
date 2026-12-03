@@ -7,6 +7,18 @@
 <style>
   :root{--nen:#0b1814;--nen2:#0f211b;--the:#142a22;--vien:#2a4237;--chu:#eef3ef;--phu:#98ada2;--chanh:#9fd34e;--do:#f0a594}
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  .tab{display:flex;gap:8px;margin-bottom:18px;border-bottom:1px solid var(--vien)}
+  .tab button{background:none;border:0;border-bottom:3px solid transparent;color:var(--phu);padding:10px 14px;font-weight:600;cursor:pointer}
+  .tab button.chon{color:#fff;border-color:var(--chanh)}
+  .dong .logo{width:110px;height:66px}
+  .dong.dt{grid-template-columns:110px 1fr auto}
+  .logo{background:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;padding:8px 12px}
+  .dong .logo img{width:auto;height:auto;max-width:100%;max-height:100%;background:none;border-radius:0;object-fit:contain}
+  .xem-logo{display:grid;place-items:center;gap:10px;padding:18px;border:1px dashed var(--vien);border-radius:10px;background:#10221b;cursor:pointer;color:var(--phu);text-align:center}
+  .xem-logo .logo{width:176px;height:96px;padding:14px 20px}
+  .xem-logo img{max-width:100%;max-height:100%}
+  .canh{color:#f4cf7a;font-size:.88rem;margin:0}
   body{margin:0;font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--nen);color:var(--chu);font-size:15px;line-height:1.5}
   button,input,textarea{font:inherit}
   .khung{max-width:980px;margin:0 auto;padding:20px 16px 60px}
@@ -54,6 +66,7 @@
   @media (max-width:600px){
     .dong{grid-template-columns:60px 1fr}
     .dong img{width:60px;height:60px}
+    .dong.dt{grid-template-columns:110px 1fr}
     .thao-tac{grid-column:1/-1;justify-content:flex-start}
   }
 </style>
@@ -64,7 +77,7 @@
 <!-- Đăng nhập -->
 <div class="khung" id="manDN">
   <form class="hop dangnhap" id="formDN">
-    <h1>SBFC – Quản trị công trình</h1>
+    <h1>SBFC – Quản trị web</h1>
     <label>Mật khẩu<input type="password" id="mk" autocomplete="current-password" required></label>
     <button class="nut nut--chinh" id="nutDN" type="submit"><span class="vong"></span><span class="chu">Đăng nhập</span></button>
     <p class="bao" id="baoDN"></p>
@@ -73,6 +86,8 @@
 
 <!-- Danh sách -->
 <div class="khung" id="manDS" hidden>
+  <div class="tab"><button id="tabCT" class="chon">Công trình</button><button id="tabDT">Đối tác</button></div>
+  <div id="phanCT">
   <div class="dau">
     <div>
       <h1>Công trình trên web</h1>
@@ -85,6 +100,38 @@
   </div>
   <p class="bao" id="baoDS"></p>
   <div class="ds" id="ds"></div>
+  </div>
+  <div id="phanDT" hidden>
+    <div class="dau">
+      <div>
+        <h1>Khách hàng &amp; đối tác</h1>
+        <div class="phu">Dưới 6 logo: đứng yên. Từ 6 logo: tự chạy ngang. Viền trắng thừa được tự cắt.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="nut nut--chinh" id="nutThemDT">+ Thêm đối tác</button>
+        <button class="nut" id="nutThoat2">Đăng xuất</button>
+      </div>
+    </div>
+    <p class="bao" id="baoDT"></p>
+    <div class="ds" id="dsDT"></div>
+  </div>
+</div>
+
+<!-- Form đối tác -->
+<div class="man" id="manDT">
+  <form class="hop" id="formDT">
+    <h1 id="tieuDeDT">Thêm đối tác</h1>
+    <div class="xem-logo" id="xemLogo"></div>
+    <input type="file" id="tepLogo" accept="image/jpeg,image/png,image/webp" hidden>
+    <p class="canh" id="canhLogo"></p>
+    <label>Tên đối tác<input type="text" id="dTen" required maxlength="150"></label>
+    <label class="chk"><input type="checkbox" id="dHien" checked> Hiện trên web</label>
+    <p class="bao" id="baoFormDT"></p>
+    <div class="hang">
+      <button class="nut" type="button" id="nutHuyDT">Huỷ</button>
+      <button class="nut nut--chinh" type="submit" id="nutLuuDT"><span class="vong"></span><span class="chu">Lưu</span></button>
+    </div>
+  </form>
 </div>
 
 <!-- Form thêm / sửa -->
@@ -138,13 +185,14 @@
 
   /* ---- đăng nhập ---- */
   function vao(ds) { DS = ds; $("manDN").hidden = true; $("manDS").hidden = false; ve(); }
-  function thoat() { MK = ""; sessionStorage.removeItem("sbfc_mk"); $("manDS").hidden = true; $("manDN").hidden = false; }
+  function thoat() { MK = ""; sessionStorage.removeItem("sbfc_mk"); $("manDS").hidden = true; $("manDN").hidden = false; dongForm(); $("manDT").classList.remove("mo"); }
   $("formDN").onsubmit = function (e) {
     e.preventDefault(); bao("baoDN", "");
     var mk = $("mk").value;
     goi("qtDangNhap", [mk], $("nutDN"), "baoDN", function (ds) { MK = mk; sessionStorage.setItem("sbfc_mk", mk); vao(ds); });
   };
   $("nutThoat").onclick = thoat;
+  $("nutThoat2").onclick = thoat;
   if (MK) goi("qtDangNhap", [MK], null, "baoDN", vao);
 
   /* ---- danh sách ---- */
@@ -222,6 +270,91 @@
                congViec: $("fCv").value, quyMo: $("fQm").value, hien: $("fHien").checked };
     goi("qtLuu", [MK, ct, anhMoi], $("nutLuu"), "baoForm", function (ds) {
       DS = ds; ve(); dongForm(); bao("baoDS", "Đã lưu. Web sẽ hiện bản mới khi khách tải lại trang.");
+    });
+  };
+
+  /* ==================== ĐỐI TÁC ==================== */
+  var DT = null, dtSua = null, logoMoi = null;
+  function chonTab(dt) {
+    $("tabCT").classList.toggle("chon", !dt); $("tabDT").classList.toggle("chon", dt);
+    $("phanCT").hidden = dt; $("phanDT").hidden = !dt;
+    if (dt && !DT) { $("dsDT").innerHTML = '<p class="phu">Đang tải danh sách…</p>'; goi("dtDanhSach", [MK], null, "baoDT", nhanDT); }
+  }
+  $("tabCT").onclick = function () { chonTab(false); };
+  $("tabDT").onclick = function () { chonTab(true); };
+  function nhanDT(ds) { DT = ds; veDT(); }
+  function veDT() {
+    bao("baoDT", "Đang hiện " + DT.filter(function (r) { return r.hien; }).length + " / " + DT.length + " đối tác.");
+    $("dsDT").innerHTML = DT.length ? DT.map(function (r, i) {
+      return '<div class="dong dt' + (r.hien ? "" : " an") + '"><div class="logo"><img src="' + esc(r.anh) + '" alt=""></div>' +
+        '<div><b>' + esc(r.ten) + '</b>' + (r.hien ? "" : '<span class="tag">Đang ẩn</span>') + '</div><div class="thao-tac">' +
+        '<button class="nut nho" data-lenh="len" data-i="' + i + '"' + (i ? "" : " disabled") + '>↑</button>' +
+        '<button class="nut nho" data-lenh="xuong" data-i="' + i + '"' + (i < DT.length - 1 ? "" : " disabled") + '>↓</button>' +
+        '<button class="nut nho" data-lenh="an" data-i="' + i + '">' + (r.hien ? "Ẩn" : "Hiện") + '</button>' +
+        '<button class="nut nho" data-lenh="sua" data-i="' + i + '">Sửa</button>' +
+        '<button class="nut nho nut--do" data-lenh="xoa" data-i="' + i + '">Xoá</button></div></div>';
+    }).join("") : '<p class="phu">Chưa có đối tác nào.</p>';
+  }
+  $("dsDT").onclick = function (e) {
+    var b = e.target.closest("button[data-lenh]"); if (!b || b.disabled) return;
+    var i = +b.dataset.i, r = DT[i], l = b.dataset.lenh;
+    if (l === "sua") return moFormDT(r);
+    if (l === "an") return goi("dtLuu", [MK, { id: r.id, ten: r.ten, hien: !r.hien }, null], null, "baoDT", nhanDT);
+    if (l === "xoa") { if (confirm('Xoá đối tác "' + r.ten + '"?')) goi("dtXoa", [MK, r.id], null, "baoDT", nhanDT); return; }
+    var j = l === "len" ? i - 1 : i + 1, ids = DT.map(function (x) { return x.id; });
+    ids[i] = DT[j].id; ids[j] = r.id;
+    goi("dtThuTu", [MK, ids], null, "baoDT", nhanDT);
+  };
+  function veLogo(src) { $("xemLogo").innerHTML = src ? '<div class="logo"><img src="' + esc(src) + '" alt=""></div><span>Xem trước như trên web – bấm để đổi logo</span>' : "Bấm để chọn logo (PNG nền trong suốt là đẹp nhất)"; }
+  function moFormDT(r) {
+    dtSua = r || null; logoMoi = null; bao("baoFormDT", ""); $("canhLogo").textContent = ""; $("tepLogo").value = "";
+    $("tieuDeDT").textContent = r ? "Sửa đối tác" : "Thêm đối tác";
+    $("dTen").value = r ? r.ten : ""; $("dHien").checked = r ? r.hien : true; veLogo(r && r.anh);
+    $("manDT").classList.add("mo");
+  }
+  $("nutThemDT").onclick = function () { moFormDT(null); };
+  $("nutHuyDT").onclick = function () { $("manDT").classList.remove("mo"); };
+  $("xemLogo").onclick = function () { $("tepLogo").click(); };
+
+  // Cắt viền trắng / trong suốt, thu về tối đa 480×240, giữ PNG trong suốt
+  function xuLyLogo(img) {
+    var k = Math.min(1, 1400 / Math.max(img.width, img.height));
+    var c = document.createElement("canvas"); c.width = Math.max(1, Math.round(img.width * k)); c.height = Math.max(1, Math.round(img.height * k));
+    var g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(img, 0, 0, c.width, c.height);
+    var d = g.getImageData(0, 0, c.width, c.height).data, x0 = c.width, y0 = c.height, x1 = -1, y1 = -1;
+    for (var y = 0; y < c.height; y++) for (var x = 0; x < c.width; x++) {
+      var p = (y * c.width + x) * 4, a = d[p + 3] / 255;
+      var v = (d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11) * a + 255 * (1 - a);   // độ sáng khi đặt trên ô trắng
+      if (v < 242) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    }
+    if (x1 < 0) return { canh: "Logo toàn màu trắng nên không thấy được trên ô trắng. Hãy dùng bản logo màu hoặc đen." };
+    function goc(x, y) { var p = (y * c.width + x) * 4; return d[p + 3] > 200 && (d[p] * .3 + d[p + 1] * .59 + d[p + 2] * .11) < 225; }
+    var W = c.width - 1, H = c.height - 1, toi = goc(0, 0) && goc(W, 0) && goc(0, H) && goc(W, H);
+    var w = x1 - x0 + 1, h = y1 - y0 + 1, t = Math.min(1, 480 / w, 240 / h);
+    var o = document.createElement("canvas"); o.width = Math.max(1, Math.round(w * t)); o.height = Math.max(1, Math.round(h * t));
+    var og = o.getContext("2d"); og.imageSmoothingQuality = "high"; og.drawImage(c, x0, y0, w, h, 0, 0, o.width, o.height);
+    var canh = toi ? "Logo có nền màu nên sẽ thành một khối màu trong ô trắng. Nên dùng bản nền trắng hoặc trong suốt." :
+      (w < 160 && h < 100) ? "Logo khá nhỏ, có thể bị mờ. Nên xin bản lớn hơn." : "";
+    return { url: o.toDataURL("image/png"), canh: canh };
+  }
+  $("tepLogo").onchange = function () {
+    var f = this.files[0]; if (!f) return;
+    var url = URL.createObjectURL(f), img = new Image();
+    img.onload = function () {
+      var kq = xuLyLogo(img); URL.revokeObjectURL(url);
+      $("canhLogo").textContent = kq.canh ? "⚠ " + kq.canh : "";
+      if (!kq.url) return;
+      logoMoi = { data: kq.url.split(",")[1], mime: "image/png" }; veLogo(kq.url);
+      if (!$("dTen").value) $("dTen").value = f.name.replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\blogo\b/ig, "").trim();
+    };
+    img.onerror = function () { bao("baoFormDT", "Không đọc được ảnh này (dùng PNG, JPG hoặc WEBP).", true); };
+    img.src = url;
+  };
+  $("formDT").onsubmit = function (e) {
+    e.preventDefault();
+    if (!dtSua && !logoMoi) return bao("baoFormDT", "Chưa chọn logo.", true);
+    goi("dtLuu", [MK, { id: dtSua ? dtSua.id : "", ten: $("dTen").value, hien: $("dHien").checked }, logoMoi], $("nutLuuDT"), "baoFormDT", function (ds) {
+      nhanDT(ds); $("manDT").classList.remove("mo"); bao("baoDT", "Đã lưu. Web sẽ hiện bản mới khi khách tải lại trang.");
     });
   };
 })();
