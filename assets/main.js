@@ -56,7 +56,23 @@
         '</div>' +
       '</article>';
     }).join("");
+    veXemThem();
   }
+  /* ---- chỉ hiện 9 công trình đầu (máy tính bảng 8, điện thoại 6) + nút Xem thêm ---- */
+  var nutXT = $("nutXemThem"), moHet = false;
+  function veXemThem() {
+    var r = window.innerWidth, moc = r <= 720 ? 6 : r <= 960 ? 8 : 9, du = DS.length - moc;
+    boAnh.classList.toggle("bo-anh--gon", !moHet);
+    nutXT.hidden = du <= 0;
+    nutXT.classList.toggle("mo", moHet);
+    nutXT.setAttribute("aria-expanded", moHet);
+    nutXT.querySelector("span").textContent = moHet ? "Thu gọn" : "Xem thêm " + du + " công trình";
+  }
+  nutXT.addEventListener("click", function () {
+    moHet = !moHet; veXemThem();
+    if (!moHet) $("cong-trinh").scrollIntoView();
+  });
+  window.addEventListener("resize", veXemThem);
 
   /* ---- khách hàng & đối tác: dưới 6 logo đứng yên, từ 6 logo chạy ngang ---- */
   var khoiDT = $("doiTac"), dayDT = $("doiTacDay"), dtCu = "", dtDs = [];
