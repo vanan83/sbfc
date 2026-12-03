@@ -65,11 +65,9 @@
     dtCu = s; dtDs = ds || []; dungDoiTac();
   }
   function dungDoiTac() {
-    var giam = window.matchMedia && matchMedia("(prefers-reduced-motion:reduce)").matches;
-    var nhieu = dtDs.length >= 6, chay = nhieu && !giam;
+    var chay = dtDs.length >= 6;
     khoiDT.hidden = !dtDs.length;
     khoiDT.classList.toggle("doi-tac--chay", chay);
-    khoiDT.classList.toggle("doi-tac--keo", nhieu && giam);
     var o = function (phu) { return dtDs.map(function (d) {
       return '<div class="doi-tac__o"' + (phu ? ' aria-hidden="true"' : "") + '><img src="' + esc(d.anh) + '" alt="' + (phu ? "" : esc(d.ten)) + '" title="' + esc(d.ten) + '"></div>';
     }).join(""); };
@@ -78,7 +76,8 @@
     /* lặp đủ dài hơn màn hình rồi nhân đôi để chạy vòng không hở */
     var rong = dayDT.scrollWidth, lan = Math.max(1, Math.ceil(window.innerWidth / Math.max(rong, 1)));
     for (var i = 1; i < lan * 2; i++) dayDT.insertAdjacentHTML("beforeend", o(true));
-    dayDT.style.animationDuration = Math.round(rong * lan / 45) + "s";
+    /* important: vẫn chạy (chậm) cả khi máy tắt hiệu ứng chuyển động, theo yêu cầu */
+    dayDT.style.setProperty("animation-duration", Math.round(rong * lan / 45) + "s", "important");
   }
   dayDT.addEventListener("error", function (e) { if (e.target.tagName === "IMG") duPhong(e.target); }, true);
   var rongCu = window.innerWidth, choDT = null;
