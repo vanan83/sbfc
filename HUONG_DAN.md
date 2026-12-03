@@ -8,7 +8,7 @@ website/
 ├─ index.html              trang chính
 ├─ assets/style.css        giao diện
 ├─ assets/main.js          xử lý (bộ ảnh, xem ảnh lớn, form)
-├─ du-lieu/cong-trinh.js   ← DANH SÁCH CÔNG TRÌNH (sửa ở đây)
+├─ du-lieu/cong-trinh.js   ← danh sách DỰ PHÒNG (tự sinh, không sửa tay)
 ├─ du-lieu/cau-hinh.js     ← link Apps Script, email
 ├─ anh/cong-trinh/         ← ảnh công trình
 ├─ apps-script/Code.gs     mã dán vào Google Apps Script
@@ -74,3 +74,7 @@ nhập mật khẩu → Thêm / Sửa / Xoá / ↑↓ đổi thứ tự / bỏ d
    - 4 bản ghi **A** cho `@`: `185.199.108.153`, `185.199.109.153`, `185.199.110.153`, `185.199.111.153`
    - 1 bản ghi **CNAME** cho `www` → `<tên-tài-khoản>.github.io`
 3. GitHub repo → Settings → Pages → Custom domain: `sbfc.vn` → Save, đợi xong thì tick **Enforce HTTPS**.
+
+## Sao lưu công trình lên GitHub
+
+Thêm/sửa công trình ở trang quản trị xong, bấm đúp `cong-cu/CAP_NHAT_DU_PHONG.bat`: tải danh sách + ảnh từ Google về `du-lieu/cong-trinh.js`, `anh/du-phong/` rồi đẩy lên GitHub. Web tự dùng bản này khi Google lỗi.

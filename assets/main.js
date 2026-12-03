@@ -34,6 +34,12 @@
     });
   };
   var boAnh = $("boAnh");
+  /* ảnh Google lỗi → dùng bản dự phòng trên GitHub (anh/du-phong/<mã ảnh>.jpg) */
+  function duPhong(img) {
+    var m = /^https:\/\/lh3\.googleusercontent\.com\/d\/([\w-]+)=/.exec(img.src);
+    if (m) img.src = "anh/du-phong/" + m[1] + ".jpg";
+  }
+  boAnh.addEventListener("error", function (e) { if (e.target.tagName === "IMG") duPhong(e.target); }, true);
   function veBoAnh(ds) {
     DS = ds || [];
     boAnh.innerHTML = DS.map(function (ct, i) {
@@ -63,7 +69,10 @@
       boAnh.innerHTML = '<div class="bo-anh__cho"><span class="vong-xoay"></span><span id="choChu">Đang tải công trình… 0 giây</span><i class="bo-anh__thanh"></i></div>';
       dem = setInterval(function () { giay++; var c = $("choChu"); if (c) c.textContent = "Đang tải công trình… " + giay + " giây"; }, 1000);
     }
-    fetch(CH.DATA_URL).then(function (r) { return r.json(); }).then(function (j) {
+    /* Google treo quá 15 giây cũng coi như lỗi */
+    var ngat = window.AbortController ? new AbortController() : null;
+    if (ngat) setTimeout(function () { ngat.abort(); }, 15000);
+    fetch(CH.DATA_URL, ngat ? { signal: ngat.signal } : {}).then(function (r) { return r.json(); }).then(function (j) {
       clearInterval(dem);
       if (j && j.ok && j.ds && j.ds.length) {
         try { localStorage.setItem(KHOA, JSON.stringify(j.ds)); } catch (e) {}
@@ -76,6 +85,7 @@
 
   /* ---- hộp xem ảnh lớn ---- */
   var hop = $("hopXem"), hxAnh = $("hxAnh"), hxChu = $("hxChu"), dangXem = 0, oTruoc = null;
+  hxAnh.addEventListener("error", function () { duPhong(hxAnh); });
   function hienAnh(i) {
     dangXem = (i + DS.length) % DS.length;
     var ct = DS[dangXem];
