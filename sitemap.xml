@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://sbfc.vn/</loc></url>
+<url><loc>https://sbfc.vn/</loc></url>
+<url><loc>https://sbfc.vn/kien-thuc/</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://sbfc.vn/kien-thuc/vi-sao-can-khao-sat-dia-chat/</loc><lastmod>2026-12-03</lastmod></url>
+<url><loc>https://sbfc.vn/kien-thuc/chuan-bi-truoc-khi-thiet-ke-ket-cau/</loc><lastmod>2026-12-03</lastmod></url>
 </urlset>

@@ -1,0 +1,46 @@
+tieu-de: Chủ đầu tư cần chuẩn bị gì trước khi thiết kế kết cấu?
+mo-ta: Danh sách hồ sơ và thông tin nên có trước khi thiết kế kết cấu, giúp báo phí sát, chọn đúng phương án và hạn chế sửa đổi về sau.
+ngay: 2026-12-03
+
+Phần lớn thay đổi tốn kém trong giai đoạn thiết kế đến từ thông tin đầu vào chưa đủ. Chuẩn bị tốt từ đầu giúp đơn vị tư vấn báo phí sát hơn, chọn phương án hợp lý hơn và giảm số lần chỉnh sửa hồ sơ.
+
+## 1. Bản vẽ kiến trúc
+Nên có mặt bằng các tầng, mặt đứng, mặt cắt và chiều cao tầng. File CAD giúp triển khai nhanh hơn, nhưng ở bước đầu bản PDF cũng đủ để trao đổi phương án.
+
+Nếu kiến trúc còn có thể thay đổi, hãy nói rõ phần nào đã chốt. Vị trí cột, vách, thang máy và các khoảng thông tầng ảnh hưởng trực tiếp đến hệ kết cấu.
+
+## 2. Công năng và tải trọng đặc biệt
+- Công năng từng tầng: ở, văn phòng, khách sạn, kho, sảnh đông người…
+- Vị trí bể nước, hồ bơi, sân vườn trên mái.
+- Thiết bị nặng: máy phát điện, máy lạnh trung tâm, máy móc sản xuất.
+- Kế hoạch nâng tầng hoặc đổi công năng sau này.
+
+Những thông tin này cần có sớm. Bổ sung một bể nước hay thêm tầng khi móng đã thi công thường khó và tốn kém hơn nhiều.
+
+## 3. Số liệu khảo sát địa chất
+Báo cáo khảo sát địa chất là cơ sở để chọn loại móng và chiều sâu móng. Nếu chưa có, đơn vị thiết kế có thể góp ý vị trí và chiều sâu khoan để khảo sát vừa đủ, đúng mục đích.
+
+Với công trình từ 5 tầng trở lên, SBFC khuyên chủ đầu tư khảo sát địa chất. Nhà thấp tầng hơn vẫn nên khảo sát, nhất là khi có tầng hầm, khu đất san lấp hoặc nghi có đất yếu.
+
+Nếu chưa khảo sát, hãy báo rõ ngay từ đầu và cung cấp thông tin sẵn có, như loại móng của các nhà lân cận. Đây chỉ là dữ liệu tham khảo, không thay được số liệu của chính khu đất; giả thiết dùng để thiết kế móng cần được hai bên thống nhất bằng văn bản.
+
+## 4. Địa điểm và xung quanh công trình
+Địa chỉ cụ thể giúp xác định vùng gió để tính tải trọng gió. Cần cho biết thêm bốn phía đã có nhà hay còn đất trống, vì điều này ảnh hưởng đến cách xét gió và an toàn khi đào móng.
+
+Ảnh khu đất, ranh giới, nhà liền kề, đường vào và điều kiện đưa máy vào thi công đều ảnh hưởng đến phương án móng và biện pháp thi công tầng hầm.
+
+## 5. Yêu cầu về hồ sơ và tiến độ
+Hãy cho biết hồ sơ dùng để làm gì: xin phép xây dựng, thẩm tra, đấu thầu hay thi công. Mỗi mục đích cần mức độ chi tiết khác nhau, nên thời gian và chi phí cũng khác.
+
+## 6. Khung tên và khổ giấy
+Chủ đầu tư hoặc đơn vị kiến trúc nên gửi sớm khung tên chuẩn và khổ giấy dự định in. Bản vẽ kết cấu được trình bày trên đúng khung đó và xuất PDF, thuận tiện khi in chung bộ hồ sơ.
+
+## Danh sách kiểm tra nhanh
+- Bản vẽ kiến trúc, ghi rõ phần đã chốt
+- Công năng từng tầng và tải trọng đặc biệt
+- Báo cáo khảo sát địa chất, nếu đã có
+- Địa chỉ cụ thể, ảnh hiện trạng và tình trạng bốn phía công trình
+- Khung tên chuẩn và khổ giấy in
+- Mục đích hồ sơ và thời hạn mong muốn
+
+Chưa đủ tất cả cũng không sao. Hãy gửi những gì đang có, SBFC sẽ cho biết cần bổ sung thêm gì.

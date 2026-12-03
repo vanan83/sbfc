@@ -1,0 +1,34 @@
+tieu-de: Vì sao nên khảo sát địa chất trước khi thiết kế móng?
+mo-ta: Khảo sát địa chất giúp chọn đúng loại móng, giảm rủi ro lún nứt và tránh lãng phí. Những điều chủ đầu tư nên biết trước khi khoan.
+ngay: 2026-12-03
+
+Móng nằm dưới đất, khó kiểm tra và khó sửa khi công trình đã xây xong. Vì vậy quyết định về móng nên dựa trên số liệu của chính khu đất đó, thay vì chỉ dựa vào kinh nghiệm từ nhà bên cạnh.
+
+## Nhà bên cạnh làm được, sao mình vẫn cần khảo sát?
+Địa tầng có thể thay đổi trong phạm vi ngắn: một dải đất yếu, ao cũ đã san lấp hay lớp cát dày mỏng khác nhau. Công trình của bạn cũng có thể khác về số tầng, bước cột hoặc có tầng hầm, nên tải trọng truyền xuống móng không giống nhau.
+
+## Số liệu địa chất dùng để làm gì?
+- Chọn loại móng: móng đơn, móng băng, móng bè hay móng cọc.
+- Xác định chiều sâu đặt móng hoặc chiều dài cọc dự kiến.
+- Đánh giá sức chịu tải và độ lún.
+- Biết mực nước ngầm để thiết kế tầng hầm và biện pháp thi công.
+
+## Thiếu số liệu thì rủi ro gì?
+Có hai hướng đều bất lợi. Giả thiết đất tốt hơn thực tế có thể dẫn đến lún, nghiêng, nứt. Giả thiết quá an toàn thì móng lớn hơn cần thiết và tốn chi phí.
+
+## Công trình nào nên khảo sát?
+SBFC khuyên khảo sát với công trình từ 5 tầng trở lên. Nhà thấp tầng hơn cũng nên khảo sát khi có tầng hầm, nằm trên đất san lấp, gần ao hồ sông suối hoặc xung quanh từng có nhà lún, nứt.
+
+Với nhà ở thông thường chưa khảo sát, loại móng của nhà lân cận chỉ nên xem là thông tin tham khảo. Khi đó người thiết kế không có đủ cơ sở để tính móng chính xác, chủ đầu tư cần hiểu rõ rủi ro trước khi quyết định.
+
+## Nên khảo sát vào lúc nào?
+Tốt nhất là khi đã có mặt bằng và quy mô dự kiến, trước khi thiết kế móng. Lúc đó vị trí và chiều sâu hố khoan bám sát công trình.
+
+Số lượng và chiều sâu hố khoan phụ thuộc quy mô, tải trọng và điều kiện khu đất, nên do đơn vị thiết kế và khảo sát thống nhất trong nhiệm vụ khảo sát.
+
+## Chủ đầu tư nên lưu ý
+- Yêu cầu báo cáo ghi rõ vị trí hố khoan, mặt cắt địa chất, kết quả thí nghiệm và mực nước ngầm.
+- Giữ báo cáo để dùng cho thiết kế, thẩm tra và thi công.
+- Báo cho đơn vị thiết kế nếu khi đào móng gặp đất khác với báo cáo.
+
+Khảo sát địa chất là bước nhỏ so với toàn bộ công trình, nhưng là cơ sở quan trọng để móng vừa an toàn vừa hợp lý.

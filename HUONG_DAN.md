@@ -65,3 +65,11 @@ Thêm/sửa công trình ở trang quản trị xong, bấm đúp `cong-cu/CAP_N
 ## Nhận xét khách hàng
 
 Trang quản trị → tab **Nhận xét**: thêm / sửa / ẩn / xoá / ↑↓. Mục chỉ hiện trên web khi có từ 3 nhận xét được bật và khách đã đồng ý. Sheet `NhanXet` tự tạo khi mở tab lần đầu. Không có bản dự phòng trên GitHub, để khách đổi ý thì gỡ được hẳn.
+
+## Bài viết Kiến thức
+
+Mỗi bài là một tệp `cong-cu/bai-viet/<ten-khong-dau>.txt` (3 dòng đầu: tieu-de, mo-ta, ngay). Chạy `python -X utf8 cong-cu/tao_bai_viet.py` để sinh `kien-thuc/` và `sitemap.xml`. Thêm dòng `nhap: co` để chưa đăng. Đổi `?v=` trong index.html thì chạy lại.
+
+## Thống kê
+
+Tab **Thống kê** ở trang quản trị. Máy không muốn bị đếm: mở `https://sbfc.vn/?khongdem=1` một lần.

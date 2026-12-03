@@ -443,3 +443,71 @@ function nxThuTu(mk, ids) {
     return moi;
   });
 }
+
+/* =====================================================================
+   THỐNG KÊ (tab "Thống kê", trang tính "ThongKe": mỗi ngày một dòng)
+   Chỉ lưu số đếm, không lưu IP hay thông tin người xem.
+   ===================================================================== */
+const TEN_SHEET_TK = "ThongKe";
+const COT_TK = ["ngay", "xem", "khach", "trangChu", "baiViet", "goi", "zalo", "email", "danhGia", "profile", "banVe",
+                "google", "facebook", "zaloDen", "trucTiep", "khac"];
+const TK_BAM = ["goi", "zalo", "email", "danhGia", "profile", "banVe"];
+const TK_NGUON = ["google", "facebook", "zaloDen", "trucTiep", "khac"];
+
+function tkSheet_(tao) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  let sh = ss.getSheetByName(TEN_SHEET_TK);
+  if (!sh && tao) {
+    sh = ss.insertSheet(TEN_SHEET_TK, ss.getSheets().length);
+    sh.getRange(1, 1, 1, COT_TK.length).setValues([COT_TK]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function tkNgay_(d) { return Utilities.formatDate(d, "Asia/Ho_Chi_Minh", "yyyy-MM-dd"); }
+
+function doPost(e) {
+  const xong = ContentService.createTextOutput("ok");
+  try {
+    const raw = (e && e.postData && e.postData.contents) || "";
+    if (raw.length > 300) return xong;
+    const o = JSON.parse(raw), cot = [];
+    if (o.l === "xem") {
+      cot.push("xem", o.t === "baiViet" ? "baiViet" : "trangChu");
+      if (o.k === 1) cot.push("khach");
+      if (TK_NGUON.indexOf(o.n) >= 0) cot.push(o.n);
+    } else if (TK_BAM.indexOf(o.l) >= 0) cot.push(o.l);
+    else return xong;
+    // chống bơm số: quá 120 lượt trong một phút thì bỏ qua
+    const c = CacheService.getScriptCache(), kh = "tk" + Math.floor(Date.now() / 60000), n = Number(c.get(kh) || 0);
+    if (n >= 120) return xong;
+    c.put(kh, String(n + 1), 120);
+    const khoa = LockService.getScriptLock();
+    if (!khoa.tryLock(5000)) return xong;
+    try {
+      const sh = tkSheet_(true), nay = tkNgay_(new Date());
+      let d = sh.getLastRow();
+      if (d < 2 || sh.getRange(d, 1).getDisplayValue() !== nay) {
+        sh.appendRow(["'" + nay].concat(COT_TK.slice(1).map(function () { return 0; })));
+        d = sh.getLastRow();
+      }
+      const o2 = sh.getRange(d, 2, 1, COT_TK.length - 1), v = o2.getValues()[0];
+      cot.forEach(function (k) { const i = COT_TK.indexOf(k) - 1; v[i] = (Number(v[i]) || 0) + 1; });
+      o2.setValues([v]);
+      SpreadsheetApp.flush();
+    } finally { khoa.releaseLock(); }
+  } catch (err) {}
+  return xong;
+}
+
+// Trả các ngày có số liệu trong soNgay ngày gần nhất (mới nhất trước)
+function tkXem(mk, soNgay) {
+  kiemTra_(mk);
+  soNgay = Math.max(1, Math.min(366, Number(soNgay) || 30));
+  const sh = tkSheet_(false), moc = tkNgay_(new Date(Date.now() - (soNgay - 1) * 86400000));
+  if (!sh) return [];
+  const v = sh.getDataRange().getDisplayValues(), dau = v.shift() || [];
+  return v.filter(function (h) { return h[0] && h[0] >= moc; }).map(function (h) {
+    const r = {}; dau.forEach(function (c, i) { r[c] = i ? Number(h[i]) || 0 : h[i]; }); return r;
+  }).reverse();
+}
