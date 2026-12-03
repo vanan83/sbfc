@@ -74,6 +74,22 @@ window.CONG_TRINH = [
     "quyMo": "5 Tầng"
   },
   {
+    "anh": "anh/du-phong/162HBzStSc0i83oUndKa3jVHr3SOhXNZp.jpg",
+    "ten": "Nhà máy sản xuất thiết bị làm sạch Karcher Việt Nam",
+    "chuDauTu": "Tập đoàn Karcher - Đức",
+    "diaDiem": "KCN hậu cần cảng Tam Hiệp, Xã Núi Thành, TP Đà Nẵng",
+    "congViec": "Thiết kế kết cấu",
+    "quyMo": "Tổng diện tích sàn 2600m2"
+  },
+  {
+    "anh": "anh/du-phong/1cQQ-Uq9PeudjQjMIpxYkHfyCDmZbcMcT.jpg",
+    "ten": "Trung tâm phẩu thuật thần kinh, chấn thương và bỏng tạo hình",
+    "chuDauTu": "BQL dự án đầu tư xây dựng hạ tầng và phát triển đô thị Đà Nẵng",
+    "diaDiem": "124 Hải Phòng, Thành phố Đà Nẵng",
+    "congViec": "Thiết kế kết cấu",
+    "quyMo": "11 tầng nổi + 02 tầng hầm với tổng diện tích sàn 20.000m2"
+  },
+  {
     "anh": "anh/du-phong/1WCSpDi-S6273-Di_XKDB69eWeytF8d0N.jpg",
     "ten": "Nhà ở kết hợp lưu trú",
     "chuDauTu": "Ông: Hà Hồ Hoàng Phúc",
