@@ -15,26 +15,9 @@ website/
 └─ toi_uu_anh.py           thu nhỏ ảnh trước khi đưa lên
 ```
 
-## 1. Thay ảnh công trình thật
+## 1. Thay ảnh, thông tin công trình
 
-1. Chép ảnh vào `anh/cong-trinh/`, đặt tên không dấu, không khoảng trắng (vd `bv-da-nang.jpg`).
-   Ảnh ngang tỉ lệ 4:3 là đẹp nhất.
-2. Chạy `python toi_uu_anh.py` để thu nhỏ ảnh (web tải nhanh hơn trên điện thoại).
-3. Mở `du-lieu/cong-trinh.js`, sửa khối của công trình tương ứng:
-
-```js
-{
-  anh: "anh/cong-trinh/bv-da-nang.jpg",
-  ten: "Trung tâm ghép tạng – Bệnh viện Đà Nẵng",
-  chuDauTu: "BQL DA ĐTXD hạ tầng và phát triển đô thị Đà Nẵng",
-  diaDiem: "Hải Châu, Đà Nẵng",
-  congViec: "Thẩm tra",
-  quyMo: "11 tầng nổi + 02 tầng hầm"
-},
-```
-
-   Xoá dòng `minhHoa: true` khi đã dùng ảnh thật (nhãn "Ảnh minh hoạ" sẽ mất).
-4. Để 6 hoặc 9 công trình là khung ghép đẹp nhất (3 cột trên máy tính, 2 cột máy tính bảng, 1 cột điện thoại).
+Làm ở trang quản trị (https://sbfc.vn/0848355888), xong chạy sao lưu (mục cuối). Không sửa tay `du-lieu/cong-trinh.js` vì sẽ bị ghi đè.
 
 ## 2. Đưa lên GitHub Pages (miễn phí)
 
